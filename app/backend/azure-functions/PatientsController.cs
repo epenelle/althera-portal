@@ -5,26 +5,23 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace azure_functions;
 
 public class PatientsController
 {
-    private readonly JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) },
-    };
+    private readonly JsonSerializerOptions _jsonSerializerOptions;
     private readonly IPatientService _patientService;
     private readonly ILogger<PatientsController> _logger;
 
-    public PatientsController(IPatientService patientService, ILogger<PatientsController> logger)
+    public PatientsController(IPatientService patientService, IOptions<JsonOptions> jsonOptions, ILogger<PatientsController> logger)
     {
-        _logger = logger;
         _patientService = patientService;
+        _jsonSerializerOptions = jsonOptions.Value.JsonSerializerOptions;
+        _logger = logger;
     }
 
     [Function("create-patient")]
@@ -33,19 +30,19 @@ public class PatientsController
         try
         {
             string requestBody = await new StreamReader(req.Body).ReadToEndAsync(ct);
-            
+
             if (string.IsNullOrEmpty(requestBody))
             {
                 return new BadRequestObjectResult("Request body is required");
             }
 
             PatientCreateRequest? patientCreateRequest = JsonSerializer.Deserialize<PatientCreateRequest>(requestBody, _jsonSerializerOptions);
-            
+
             if (patientCreateRequest is null)
             {
                 return new BadRequestObjectResult("Invalid patient data");
             }
-            
+
             var validationResults = new List<ValidationResult>();
             if (!Validator.TryValidateObject(patientCreateRequest, new ValidationContext(patientCreateRequest), validationResults, true))
             {
@@ -58,9 +55,8 @@ public class PatientsController
                     errors
                 });
             }
-            
+
             var createdPatient = await _patientService.CreatePatientAsync(patientCreateRequest, ct);
-            
             return new CreatedResult($"/api/patients/{createdPatient.Id}", createdPatient);
         }
         catch (Exception ex)
@@ -75,7 +71,7 @@ public class PatientsController
     {
         try
         {
-            if(string.IsNullOrEmpty(id))
+            if (string.IsNullOrEmpty(id))
             {
                 return new BadRequestObjectResult("Patient ID is required");
             }

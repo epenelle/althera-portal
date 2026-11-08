@@ -1,11 +1,13 @@
-using azure_functions;
 using Portal.Options;
 using Portal.Repositories;
 using Portal.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 IHostBuilder builder = new HostBuilder()
     .ConfigureFunctionsWebApplication()
@@ -14,6 +16,11 @@ IHostBuilder builder = new HostBuilder()
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
         services.AddHttpClient();
+        services.Configure<JsonOptions>(options =>
+        {
+            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
+        });
         services.AddOptions<MongoDBOptions>().BindConfiguration("MongoDB");
         services.AddOptions<AzureBlobStorageOptions>().BindConfiguration("BlobStorage");
         services.AddSingleton<IPatientRepository, MongoPatientRepository>();

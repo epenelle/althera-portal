@@ -2,28 +2,25 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Portal.Dto;
 using Portal.Services;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace azure_functions;
 
 public class OrdersController
 {
-    private readonly JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) },
-    };
+    private readonly JsonSerializerOptions _jsonSerializerOptions;
     private readonly IOrderService _orderService;
     private readonly ILogger<OrdersController> _logger;
 
-    public OrdersController(IOrderService orderService, ILogger<OrdersController> logger)
+    public OrdersController(IOrderService orderService, IOptions<JsonOptions> jsonOptions, ILogger<OrdersController> logger)
     {
-        _logger = logger;
         _orderService = orderService;
+        _jsonSerializerOptions = jsonOptions.Value.JsonSerializerOptions;
+        _logger = logger;
     }
 
     [Function("get-orders")]

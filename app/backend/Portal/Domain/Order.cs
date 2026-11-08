@@ -4,6 +4,7 @@ namespace Portal.Services;
 
 public record Order : EntityBase
 {
+    public int OrderNumber { get; init; }
     public required Guid PatientId { get; init; }
     // TODO : Regroup Limb, Side and Measurements into a single object as they are related. It must be seen as a virtual representation of the limb.
     // TODO : Each limb could be represented by its own class in the future.
