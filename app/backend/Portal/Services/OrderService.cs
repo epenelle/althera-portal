@@ -86,8 +86,8 @@ public class OrderService : IOrderService
             UpdatedAt = DateTime.UtcNow,
         };
 
-        await _orderRepository.CreateAsync(order, cancellationToken);
+        OrderModel created = await _orderRepository.CreateAsync(order, cancellationToken);
 
-        return order;
+        return created.ToDomain();
     }
 }
