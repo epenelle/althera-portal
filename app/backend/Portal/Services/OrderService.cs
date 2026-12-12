@@ -30,6 +30,7 @@ public class OrderService : IOrderService
             return new OrderResponse
             {
                 Id = o.OrderId,
+                OrderNumber = o.OrderNumber,
                 Patient = new PatientSummary
                 {
                     PatientId = o.PatientId,

@@ -20,6 +20,7 @@ public class OrthosisDetails
 public class OrderResponse
 {
     public required Guid Id { get; init; }
+    public required int OrderNumber { get; init; }
     public required PatientSummary Patient { get; init; }
     public required OrthosisDetails Orthosis { get; init; }
     public string? ScanId { get; init; }

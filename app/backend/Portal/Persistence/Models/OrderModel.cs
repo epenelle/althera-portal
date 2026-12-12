@@ -17,6 +17,8 @@ public class OrderModel
     [BsonGuidRepresentation(GuidRepresentation.Standard)]
     public required Guid OrderId { get; init; }
 
+    public int OrderNumber { get; init; }
+
     [BsonRequired]
     [BsonGuidRepresentation(GuidRepresentation.Standard)]
     public required Guid PatientId { get; init; }
