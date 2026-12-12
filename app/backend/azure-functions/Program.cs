@@ -1,6 +1,7 @@
 using Portal.Options;
 using Portal.Repositories;
 using Portal.Services;
+using azure_functions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Configuration;

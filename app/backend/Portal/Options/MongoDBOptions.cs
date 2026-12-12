@@ -8,4 +8,5 @@ public class MongoDBOptions
     public required string DatabaseName { get; init; }
     public required string PatientsCollection { get; init; }
     public required string OrdersCollection { get; init; }
+    public string CountersCollection { get; init; } = "counters";
 }

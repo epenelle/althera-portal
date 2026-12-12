@@ -48,12 +48,13 @@ public class OrderModel
 
 public static class OrderModelExtensions
 {
-    public static OrderModel FromDomain(this Order order)
+    public static OrderModel FromDomain(this Order order, int orderNumber)
     {
         return new OrderModel
         {
             Id = ObjectId.GenerateNewId(),
             OrderId = order.Id,
+            OrderNumber = orderNumber,
             PatientId = order.PatientId,
             Limb = order.Limb,
             Side = order.Side,
@@ -71,6 +72,7 @@ public static class OrderModelExtensions
         return new Order
         {
             Id = orderModel.OrderId,
+            OrderNumber = orderModel.OrderNumber,
             PatientId = orderModel.PatientId,
             Limb = orderModel.Limb,
             Side = orderModel.Side,
