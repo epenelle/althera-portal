@@ -11,7 +11,6 @@ const eslintConfig = [
     rules: {
       "no-debugger": "error",
       "react/no-unescaped-entities": "off",
-      "react-hooks/purity": "off",
       "react-hooks/set-state-in-effect": "off",
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-require-imports": "off",
