@@ -7,3 +7,11 @@ app/server/Althera/Migrations/
 *.code-workspace
 
 app/server/populateDB/node_modules
+
+# Local configuration and build outputs
+app/backend/azure-functions/local.settings.json
+app/backend/**/bin/
+app/backend/**/obj/
+app/clinic-client/.env*
+app/clinic-client/node_modules/
+app/clinic-client/.next/

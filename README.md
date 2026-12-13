@@ -1,10 +1,26 @@
 # Quick start
 
-1. Run the server with the http profile directly from Visual Studio, or with the following : 
+Install the .NET 10 SDK, Azure Functions Core Tools v4, and Node.js 20 or later. Configure local credentials for Clerk, MongoDB, and Azure Blob Storage before starting the app. Keep local settings and secrets out of version control.
+
+From the repository root, start the API:
+
 ```bash
-althera-portal\app\server\Althera> dotnet run --launch-profile "http"
+cd app/backend/azure-functions
+func start
 ```
-2. Run the client with npm run dev
+
+In another terminal, start the frontend:
+
 ```bash
-althera-portal\app\clinic-client\portal> npm run dev
+cd app/clinic-client
+npm ci
+npm run dev
+```
+
+The frontend runs at http://localhost:3000. Set `NEXT_PUBLIC_API_BASE_URL` to the local API base URL, including `/api`.
+
+To run the build and static checks from the repository root:
+
+```bash
+bash scripts/check.sh
 ```
