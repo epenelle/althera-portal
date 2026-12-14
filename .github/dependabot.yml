@@ -19,6 +19,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # Version 3.x is incompatible; keep 2.x updates enabled: https://github.com/Azure/azure-functions-dotnet-worker/issues/3322
+      - dependency-name: Microsoft.ApplicationInsights.WorkerService
+        versions: [">= 3.0.0"]
     groups:
       # Major updates intentionally remain separate PRs for focused review.
       nuget-minor-and-patch:

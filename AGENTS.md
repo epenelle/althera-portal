@@ -13,6 +13,7 @@ This file applies to the entire repository. Before changing a subproject, also r
 ## Working practices
 
 - Keep changes focused and consistent with nearby files. Avoid unrelated refactors and dependency updates.
+- Use Conventional Commits for commit messages (for example, `fix(api): ...`).
 - Keep the API host replaceable: put shared application, domain, authentication, configuration validation, and infrastructure integration logic in `Portal`, without Azure Functions dependencies. Add code to `azure-functions` only when it is specific to Azure Functions, such as triggers, HTTP endpoint mapping, and host configuration.
 - When a change spans the frontend and API, check the routes, HTTP methods, DTOs, and JSON serialization together.
 - Enforce access control on the server. Clerk in the frontend does not, by itself, protect an HTTP function. Check authorization explicitly for affected routes.
