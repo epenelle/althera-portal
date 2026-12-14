@@ -48,7 +48,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="mt-auto">
-                    <UserButton showName appearance={{variables: {colorText: 'hsl(var(--primary-foreground))' }}} />
+                    <UserButton showName appearance={{variables: {colorForeground: 'hsl(var(--primary-foreground))' }}} />
                     <OrganizationSwitcher appearance={{variables: {colorNeutral: 'hsl(var(--primary-foreground))' }}} />
             </SidebarFooter>
         </Sidebar>
