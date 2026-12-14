@@ -8,7 +8,7 @@ From the repository root, start the local MongoDB instance:
 docker compose up -d mongodb
 ```
 
-In `app/backend/azure-functions/local.settings.json`, set these entries inside `Values` (preserving the other local settings):
+In `app/backend/azure-functions/local.settings.json`, set these entries inside `Values` (preserving the other local settings). Also replace the sample `Clerk__JwksUrl` with the JWKS URL for your Clerk instance (`https://<your-clerk-domain>/.well-known/jwks.json`); the sample value is only a placeholder and must not be used as-is. Configure your Azure Blob Storage connection string and container name there as well.
 
 ```json
 "MongoDB__ConnectionString": "mongodb://localhost:27017",

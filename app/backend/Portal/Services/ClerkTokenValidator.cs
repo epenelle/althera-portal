@@ -1,19 +1,19 @@
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Portal.Options;
 using System.IdentityModel.Tokens.Jwt;
 
-namespace azure_functions;
+namespace Portal.Services;
 
 public interface IClerkTokenValidator
 {
     Task<bool> ValidateAsync(string token);
 }
 
-public class ClerkTokenValidator(IHttpClientFactory httpClientFactory, IConfiguration configuration) : IClerkTokenValidator
+public class ClerkTokenValidator(IHttpClientFactory httpClientFactory, IOptions<ClerkOptions> options) : IClerkTokenValidator
 {
     private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
-    private readonly string _jwksUrl = configuration["Clerk:JwksUrl"]
-            ?? throw new InvalidOperationException("Clerk:JwksUrl is not configured.");
+    private readonly string _jwksUrl = options.Value.JwksUrl;
 
     public async Task<bool> ValidateAsync(string token)
     {
