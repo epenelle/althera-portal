@@ -1,6 +1,23 @@
 # Quick start
 
-Install the .NET 10 SDK, Azure Functions Core Tools v4, and Node.js 20 or later. Configure local credentials for Clerk, MongoDB, and Azure Blob Storage before starting the app. Keep local settings and secrets out of version control.
+Install the .NET 10 SDK, Azure Functions Core Tools v4, Node.js 20 or later, and Docker with Compose. Configure local credentials for Clerk and Azure Blob Storage before starting the app. Keep local settings and secrets out of version control.
+
+From the repository root, start the local MongoDB instance:
+
+```bash
+docker compose up -d mongodb
+```
+
+In `app/backend/azure-functions/local.settings.json`, set these entries inside `Values` (preserving the other local settings):
+
+```json
+"MongoDB__ConnectionString": "mongodb://localhost:27017",
+"MongoDB__DatabaseName": "althera_local",
+"MongoDB__PatientsCollection": "patients",
+"MongoDB__OrdersCollection": "orders"
+```
+
+MongoDB creates the database and collections on first use. Data persists in the Docker volume `mongodb_data` across container restarts. Stop the container with `docker compose stop mongodb`. The local database starts empty and does not use Atlas data.
 
 From the repository root, start the API:
 
