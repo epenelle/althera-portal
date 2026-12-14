@@ -13,6 +13,15 @@ updates:
           - minor
           - patch
 
+  # Tracks image tags in Dockerfiles and Docker Compose files throughout the repository.
+  - package-ecosystem: docker
+    directories:
+      - "**/*"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
   - package-ecosystem: nuget
     directory: /
     schedule:
