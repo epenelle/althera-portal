@@ -29,17 +29,76 @@ public class ClerkOptionsStartupTests
         using var host = CreateHost("https://example.com/.well-known/jwks.json");
 
         await host.StartAsync();
-        Assert.IsType<ClerkTokenValidator>(host.Services.GetRequiredService<IClerkTokenValidator>());
+        Assert.IsType<ClerkTokenValidator>(host.Services.GetRequiredService<IUploadTokenValidator>());
         await host.StopAsync();
     }
 
-    private static IHost CreateHost(string url)
+    [Fact]
+    public async Task LocalBypass_AllowsHostStartWithoutClerkJwksUrlInDevelopment()
     {
-        return new HostBuilder()
-        .ConfigureAppConfiguration(config => config.AddInMemoryCollection(
-            new Dictionary<string, string?> { ["Clerk:JwksUrl"] = url }))
-        .ConfigureServices(services => services.AddPortal())
-        .Build();
+        using var host = CreateHost("", localAuthBypassEnabled: true);
+
+        await host.StartAsync();
+        Assert.IsType<LocalAuthBypassTokenValidator>(host.Services.GetRequiredService<IUploadTokenValidator>());
+        await host.StopAsync();
+    }
+
+    [Fact]
+    public async Task LocalBypassValidator_RegisteredOutsideDevelopment_PreventsHostStart()
+    {
+        using var host = CreateHost(
+            "https://example.com/.well-known/jwks.json",
+            registerLocalBypassValidator: true);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => host.StartAsync());
+
+        Assert.Contains("requires the Development environment and LocalAuthBypass:Enabled=true", error.Message);
+    }
+
+    [Fact]
+    public async Task LocalBypassEnabledOutsideDevelopment_PreventsHostStart()
+    {
+        using var host = CreateHost(
+            "https://example.com/.well-known/jwks.json",
+            localAuthBypassEnabled: true,
+            environmentName: Environments.Production);
+
+        var error = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
+
+        Assert.Contains("Local auth bypass is only allowed in Development", error.Message);
+    }
+
+    private static IHost CreateHost(
+        string url,
+        bool localAuthBypassEnabled = false,
+        bool registerLocalBypassValidator = false,
+        string? environmentName = null)
+    {
+        var builder = new HostBuilder()
+            .ConfigureAppConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Clerk:JwksUrl"] = url,
+                ["LocalAuthBypass:Enabled"] = localAuthBypassEnabled.ToString(),
+            }))
+            .ConfigureServices((context, services) =>
+            {
+                services.AddPortal(context.HostingEnvironment, context.Configuration);
+                if (registerLocalBypassValidator)
+                {
+                    services.AddSingleton<IUploadTokenValidator, LocalAuthBypassTokenValidator>();
+                }
+            });
+
+        if (environmentName is not null)
+        {
+            builder.UseEnvironment(environmentName);
+        }
+        else if (localAuthBypassEnabled)
+        {
+            builder.UseEnvironment(Environments.Development);
+        }
+
+        return builder.Build();
     }
 
 }

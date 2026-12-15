@@ -21,6 +21,9 @@ import { useAuth } from '@clerk/nextjs';
 import { Patient } from '@/lib/api/patientClient';
 import { fileClient } from '@/lib/api/fileClient';
 
+const localAuthBypass = process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_LOCAL_AUTH_BYPASS === 'true';
+
 const FormSchema = z
     .object({
         patient: z.string().nonempty({
@@ -125,10 +128,30 @@ interface CreateOrderFormProps {
 }
 
 export default function CreateOrderForm({ patients, sheetTrigger }: CreateOrderFormProps) {
+    if (localAuthBypass) {
+        return <CreateOrderFormContent
+            patients={patients}
+            sheetTrigger={sheetTrigger}
+            getClerkToken={async () => null}
+        />;
+    }
+
+    return <ClerkCreateOrderForm patients={patients} sheetTrigger={sheetTrigger} />;
+}
+
+function ClerkCreateOrderForm(props: CreateOrderFormProps) {
+    const { getToken } = useAuth();
+    return <CreateOrderFormContent {...props} getClerkToken={getToken} />;
+}
+
+function CreateOrderFormContent({
+    patients,
+    sheetTrigger,
+    getClerkToken,
+}: CreateOrderFormProps & { getClerkToken: () => Promise<string | null> }) {
     const [patientPopoverOpen, setPatientPopoverOpen] = useState(false)
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
-    const { getToken } = useAuth();
     const form = useForm<FormData>({
         resolver: zodResolver(FormSchema),
     });
@@ -155,8 +178,8 @@ export default function CreateOrderForm({ patients, sheetTrigger }: CreateOrderF
 
         try {
             setIsUploading(true);
-            const token = await getToken();
-            if (!token) {
+            const token = await getClerkToken();
+            if (!localAuthBypass && !token) {
                 throw new Error('Not authenticated');
             }
             const result = await fileClient.uploadScan(file, token);

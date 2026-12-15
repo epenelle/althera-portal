@@ -9,11 +9,11 @@ using System.Text.Json.Serialization;
 
 IHostBuilder builder = new HostBuilder()
     .ConfigureFunctionsWebApplication()
-    .ConfigureServices(services =>
+    .ConfigureServices((context, services) =>
     {
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
-        services.AddPortal();
+        services.AddPortal(context.HostingEnvironment, context.Configuration);
         services.Configure<JsonOptions>(options =>
         {
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;

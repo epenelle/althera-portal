@@ -8,7 +8,7 @@ namespace azure_functions;
 
 public class StorageController(
     IBlobStorageService blobStorageService,
-    IClerkTokenValidator clerkTokenValidator,
+    IUploadTokenValidator uploadTokenValidator,
     ILogger<StorageController> logger)
 {
     // TODO: Allowed extensions are deduplicated in many classes / files. Consider refactoring to a central configuration or constant.
@@ -16,22 +16,21 @@ public class StorageController(
         new(StringComparer.OrdinalIgnoreCase) { ".stl", ".obj" };
 
     private readonly IBlobStorageService _blobStorageService = blobStorageService;
-    private readonly IClerkTokenValidator _clerkTokenValidator = clerkTokenValidator;
+    private readonly IUploadTokenValidator _uploadTokenValidator = uploadTokenValidator;
     private readonly ILogger<StorageController> _logger = logger;
 
     [Function("get-upload-url")]
     public async Task<IActionResult> GetUploadUrl(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "storage/upload-url")] HttpRequest req)
     {
-        if (!req.Headers.TryGetValue("Authorization", out var authHeader) ||
-            !authHeader.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        string? token = null;
+        if (req.Headers.TryGetValue("Authorization", out var authHeader) &&
+            authHeader.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         {
-            return new UnauthorizedResult();
+            token = authHeader.ToString()["Bearer ".Length..].Trim();
         }
 
-        var token = authHeader.ToString()["Bearer ".Length..].Trim();
-
-        if (!await _clerkTokenValidator.ValidateAsync(token))
+        if (!await _uploadTokenValidator.ValidateAsync(token))
         {
             return new UnauthorizedResult();
         }

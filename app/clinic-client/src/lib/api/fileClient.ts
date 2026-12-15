@@ -6,14 +6,12 @@ interface UploadResponse {
 }
 
 export const fileClient = {
-    async uploadScan(file: File, token: string): Promise<UploadResponse> {
+    async uploadScan(file: File, token?: string | null): Promise<UploadResponse> {
         const ext = file.name.includes('.') ? '.' + file.name.split('.').pop()!.toLowerCase() : '';
 
         const sasResponse = await fetch(`${API_BASE_URL}/storage/upload-url?extension=${encodeURIComponent(ext)}`, {
             method: 'GET',
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
 
         if (!sasResponse.ok) {
