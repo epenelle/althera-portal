@@ -20,6 +20,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portal", "app\backend\Porta
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortalTests", "app\backend\PortalTests\PortalTests.csproj", "{55A9703E-96A3-4759-894F-4A7FF220F4C6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiIntegrationTests", "app\backend\ApiIntegrationTests\ApiIntegrationTests.csproj", "{713CA67E-8EA8-479E-A265-5F55D049FB93}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,6 +40,10 @@ Global
 		{55A9703E-96A3-4759-894F-4A7FF220F4C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{55A9703E-96A3-4759-894F-4A7FF220F4C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{55A9703E-96A3-4759-894F-4A7FF220F4C6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{713CA67E-8EA8-479E-A265-5F55D049FB93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{713CA67E-8EA8-479E-A265-5F55D049FB93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{713CA67E-8EA8-479E-A265-5F55D049FB93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{713CA67E-8EA8-479E-A265-5F55D049FB93}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -48,6 +54,7 @@ Global
 		{9587AD07-4D42-8281-D172-46976049D7C3} = {412C8BD3-2F7A-4A09-8D5D-D49BB930B823}
 		{E04FCEFB-337D-5DC2-46AD-AA183188793B} = {412C8BD3-2F7A-4A09-8D5D-D49BB930B823}
 		{55A9703E-96A3-4759-894F-4A7FF220F4C6} = {412C8BD3-2F7A-4A09-8D5D-D49BB930B823}
+		{713CA67E-8EA8-479E-A265-5F55D049FB93} = {412C8BD3-2F7A-4A09-8D5D-D49BB930B823}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {38BAE2A8-A90A-44FD-987C-82F2195EC951}
