@@ -8,7 +8,7 @@ From the repository root, start the local MongoDB instance:
 docker compose up -d
 ```
 
-Start Azurite separately; it is no longer part of Docker Compose. In `app/backend/azure-functions/local.settings.json`, set these entries inside `Values` (preserving the other local settings). If you use Clerk sign-in, also set `Clerk__JwksUrl` to the JWKS URL for your Clerk instance (`https://<your-clerk-domain>/.well-known/jwks.json`):
+Start Azurite separately. In `app/backend/azure-functions/local.settings.json`, set these entries inside `Values` (preserving the other local settings). If you use Clerk sign-in, also set `Clerk__JwksUrl` to the JWKS URL for your Clerk instance (`https://<your-clerk-domain>/.well-known/jwks.json`):
 
 ```json
 "MongoDB__ConnectionString": "mongodb://localhost:27017",
