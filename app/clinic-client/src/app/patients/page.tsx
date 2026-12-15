@@ -4,28 +4,38 @@ import { patientClient } from '@/lib/api/patientClient';
 import { columns } from './columns';
 import { CreatePatientForm } from './create-patient';
 import { DataTable } from './data-table';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Patient } from '@/lib/api/patientClient';
 
 export default function Patients() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const activeRequest = useRef<AbortController | null>(null);
 
-    useEffect(() => {
-        patientClient.getPatients()
+    const refreshPatients = useCallback(() => {
+        activeRequest.current?.abort();
+        const controller = new AbortController();
+        activeRequest.current = controller;
+        patientClient.getPatients(controller.signal)
             .then(data => {
-                setPatients(current => [
-                    ...current,
-                    ...data.filter(patient => !current.some(created => created.id === patient.id)),
-                ]);
-                setIsLoading(false);
+                if (!controller.signal.aborted) {
+                    setPatients(data);
+                    setIsLoading(false);
+                }
             })
             .catch(err => {
-                setError(err.message);
-                setIsLoading(false);
+                if (!controller.signal.aborted) {
+                    setError(err instanceof Error ? err.message : 'Failed to load patients');
+                    setIsLoading(false);
+                }
             });
     }, []);
+
+    useEffect(() => {
+        refreshPatients();
+        return () => activeRequest.current?.abort();
+    }, [refreshPatients]);
 
     return (
         <div>
@@ -34,10 +44,11 @@ export default function Patients() {
             </header>
             <div className="mx-auto w-4/5 py-2">
                 <div className="flex flex-row-reverse">
-                    <CreatePatientForm onCreated={patient => setPatients(current => [
-                        patient,
-                        ...current.filter(existing => existing.id !== patient.id),
-                    ])} />
+                    <CreatePatientForm onCreated={() => {
+                        setIsLoading(true);
+                        setError(null);
+                        refreshPatients();
+                    }} />
                 </div>
                 {isLoading && <div className="text-center p-4">Loading patients...</div>}
                 {error && <div className="text-center p-4 text-red-600">Error: {error}</div>}
