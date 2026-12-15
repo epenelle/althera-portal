@@ -32,7 +32,11 @@ const formSchema = z.object({
     phone: z.string().optional(),
 });
 
-export function CreatePatientForm({ onCreated }: { onCreated: (patient: Patient) => void }) {
+type CreatePatientFormProps = {
+    onCreated: (patient: Patient) => void;
+};
+
+export function CreatePatientForm({ onCreated }: CreatePatientFormProps) {
     const [open, setOpen] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const form = useForm<z.infer<typeof formSchema>>({
