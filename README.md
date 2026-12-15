@@ -43,3 +43,5 @@ To run the build and static checks from the repository root:
 ```bash
 bash scripts/check.sh
 ```
+
+See the [backend test strategy](docs/backend-test-strategy.md) for coverage and instructions for running the Azure Functions host tests.
