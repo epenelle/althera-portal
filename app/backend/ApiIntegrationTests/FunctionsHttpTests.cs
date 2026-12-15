@@ -12,16 +12,8 @@ public class FunctionsHttpTests(FunctionsHostFixture host) : IClassFixture<Funct
     [Fact]
     public async Task PatientCanBeCreatedAndReadThroughTheFunctionRoutes()
     {
-        using var created = await host.Client.PostAsJsonAsync("/api/patients", new
-        {
-            firstName = "Test",
-            lastName = "Patient"
-        });
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var patient = await created.Content.ReadFromJsonAsync<JsonElement>();
-        var id = patient.GetProperty("id").GetGuid();
+        var id = await CreatePatientAsync();
         var path = $"/api/patients/{id}";
-        Assert.Equal(path, created.Headers.Location?.OriginalString);
 
         using var found = await host.Client.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, found.StatusCode);
@@ -29,6 +21,30 @@ public class FunctionsHttpTests(FunctionsHostFixture host) : IClassFixture<Funct
         Assert.Equal(id, stored.GetProperty("id").GetGuid());
         Assert.Equal("Test", stored.GetProperty("firstName").GetString());
         Assert.Equal("Patient", stored.GetProperty("lastName").GetString());
+    }
+
+    [Fact]
+    public async Task OrderCreationCommitsOrdersWithConsecutiveNumbers()
+    {
+        var patientId = await CreatePatientAsync();
+        var firstId = await CreateOrderAsync(patientId);
+        var secondId = await CreateOrderAsync(patientId);
+
+        using var response = await host.Client.GetAsync("/api/orders");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var orders = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var savedOrders = orders.EnumerateArray().ToDictionary(order => order.GetProperty("id").GetGuid());
+        Assert.Equal(2, savedOrders.Count);
+        var first = savedOrders[firstId];
+        var second = savedOrders[secondId];
+
+        Assert.Equal(1, first.GetProperty("orderNumber").GetInt32());
+        Assert.Equal(2, second.GetProperty("orderNumber").GetInt32());
+        Assert.All(savedOrders.Values, order =>
+        {
+            Assert.Equal(patientId, order.GetProperty("patient").GetProperty("patientId").GetGuid());
+            Assert.Equal("in_progress", order.GetProperty("status").GetString());
+        });
     }
 
     [Fact]
@@ -66,5 +82,35 @@ public class FunctionsHttpTests(FunctionsHostFixture host) : IClassFixture<Funct
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return await host.Client.SendAsync(request);
+    }
+
+    private async Task<Guid> CreatePatientAsync()
+    {
+        using var response = await host.Client.PostAsJsonAsync("/api/patients", new
+        {
+            firstName = "Test",
+            lastName = "Patient"
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var patient = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var id = patient.GetProperty("id").GetGuid();
+        Assert.Equal($"/api/patients/{id}", response.Headers.Location?.OriginalString);
+        return id;
+    }
+
+    private async Task<Guid> CreateOrderAsync(Guid patientId)
+    {
+        using var response = await host.Client.PostAsJsonAsync("/api/orders", new
+        {
+            patientId,
+            limb = "leg",
+            side = "left",
+            orthoseModelId = "test-model"
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var order = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var id = order.GetProperty("id").GetGuid();
+        Assert.Equal($"/api/orders/{id}", response.Headers.Location?.OriginalString);
+        return id;
     }
 }

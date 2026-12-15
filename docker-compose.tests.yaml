@@ -1,0 +1,23 @@
+services:
+  mongodb:
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          let hello = db.hello();
+          if (!hello.setName) {
+            try {
+              rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] });
+            } catch (error) {
+              if (error.codeName !== "AlreadyInitialized") throw error;
+            }
+            hello = db.hello();
+          }
+          quit(hello.setName === "rs0" && hello.isWritablePrimary ? 0 : 1);
+      interval: 2s
+      timeout: 5s
+      retries: 20

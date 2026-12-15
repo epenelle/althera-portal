@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --global azure-functions-core-tools@4.17.0 azurite@3.38.0
-      - run: docker compose -p functions-host-tests up -d mongodb
+      - run: docker compose -p functions-host-tests -f docker-compose.yaml -f docker-compose.tests.yaml up -d --wait --wait-timeout 60 mongodb
       - run: bash scripts/test-functions-host.sh
       - if: always()
-        run: docker compose -p functions-host-tests down --volumes
+        run: docker compose -p functions-host-tests -f docker-compose.yaml -f docker-compose.tests.yaml down --volumes

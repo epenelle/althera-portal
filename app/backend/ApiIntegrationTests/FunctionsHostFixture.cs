@@ -18,7 +18,7 @@ namespace ApiIntegrationTests;
 public sealed class FunctionsHostFixture : IAsyncLifetime
 {
     private const string StorageConnection = "UseDevelopmentStorage=true";
-    private const string MongoConnection = "mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=5000";
+    private const string MongoConnection = "mongodb://127.0.0.1:27017/?replicaSet=rs0&serverSelectionTimeoutMS=5000";
     private readonly string _id = Guid.NewGuid().ToString("N");
     private readonly MongoClient _mongo = new(MongoConnection);
     private readonly RSA _signingKey = RSA.Create(2048);
