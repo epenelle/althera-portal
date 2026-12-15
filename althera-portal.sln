@@ -20,7 +20,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Portal", "app\backend\Porta
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PortalTests", "app\backend\PortalTests\PortalTests.csproj", "{55A9703E-96A3-4759-894F-4A7FF220F4C6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiIntegrationTests", "app\backend\ApiIntegrationTests\ApiIntegrationTests.csproj", "{713CA67E-8EA8-479E-A265-5F55D049FB93}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntegrationTests", "app\backend\IntegrationTests\IntegrationTests.csproj", "{713CA67E-8EA8-479E-A265-5F55D049FB93}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

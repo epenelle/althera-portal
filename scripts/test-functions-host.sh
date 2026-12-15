@@ -38,4 +38,4 @@ if ! azurite_ready; then
 fi
 
 FUNCTIONS_TEST_APP_DIR="$test_dir/app" \
-  dotnet test app/backend/ApiIntegrationTests/ApiIntegrationTests.csproj --filter 'Category=FunctionsHost'
+  dotnet test app/backend/IntegrationTests/IntegrationTests.csproj --filter 'Category=FunctionsHost'

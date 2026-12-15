@@ -13,7 +13,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using Xunit;
 
-namespace ApiIntegrationTests;
+namespace IntegrationTests;
 
 public sealed class FunctionsHostFixture : IAsyncLifetime
 {
