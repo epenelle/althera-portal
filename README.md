@@ -19,7 +19,7 @@ In `app/backend/azure-functions/local.settings.json`, set these entries inside `
 "BlobStorage__ContainerName": "uploads"
 ```
 
-MongoDB creates the database and collections on first use. Compose initializes a single-node replica set so order creation can use transactions. Use an Azure Blob Storage connection string and container name in deployed environments instead of `UseDevelopmentStorage=true`.
+MongoDB creates the database and collections on first use. Use an Azure Blob Storage connection string and container name in deployed environments instead of `UseDevelopmentStorage=true`.
 
 From the repository root, start the API:
 
