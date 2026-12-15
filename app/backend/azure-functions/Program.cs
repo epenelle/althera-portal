@@ -1,11 +1,8 @@
-using Portal;
-using Microsoft.AspNetCore.Mvc;
+using azure_functions;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 IHostBuilder builder = new HostBuilder()
     .ConfigureFunctionsWebApplication()
@@ -13,12 +10,7 @@ IHostBuilder builder = new HostBuilder()
     {
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
-        services.AddPortal();
-        services.Configure<JsonOptions>(options =>
-        {
-            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
-        });
+        services.AddApiServices();
     });
     builder.ConfigureAppConfiguration((context, config) =>
     {

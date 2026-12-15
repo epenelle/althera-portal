@@ -6,14 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Portal.Models;
 using Portal.Persistence.Models;
 using Portal.Repositories;
 using Portal.Services;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace ApiIntegrationTests;
 
@@ -38,22 +38,20 @@ internal sealed class ApiHost : IAsyncDisposable
     {
         var blobStorage = new FakeBlobStorage();
         var tokenValidator = new FakeTokenValidator();
-        var host = await new HostBuilder().ConfigureWebHost(web => web
+        var host = await new HostBuilder()
+            .ConfigureAppConfiguration(config => config.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Clerk:JwksUrl"] = "https://example.test/jwks" }))
+            .ConfigureWebHost(web => web
             .UseTestServer()
             .ConfigureServices(services =>
             {
                 services.AddRouting();
-                services.AddMvcCore().AddJsonOptions(options =>
-                {
-                    options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-                    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
-                });
-                services.AddSingleton<IPatientRepository, InMemoryPatients>();
-                services.AddSingleton<IOrderRepository, InMemoryOrders>();
-                services.AddSingleton<IPatientService, PatientService>();
-                services.AddSingleton<IOrderService, OrderService>();
-                services.AddSingleton<IBlobStorageService>(blobStorage);
-                services.AddSingleton<IClerkTokenValidator>(tokenValidator);
+                services.AddMvcCore();
+                services.AddApiServices();
+                services.Replace(ServiceDescriptor.Singleton<IPatientRepository, InMemoryPatients>());
+                services.Replace(ServiceDescriptor.Singleton<IOrderRepository, InMemoryOrders>());
+                services.Replace(ServiceDescriptor.Singleton<IBlobStorageService>(blobStorage));
+                services.Replace(ServiceDescriptor.Singleton<IClerkTokenValidator>(tokenValidator));
                 services.AddTransient<PatientsController>();
                 services.AddTransient<OrdersController>();
                 services.AddTransient<StorageController>();
