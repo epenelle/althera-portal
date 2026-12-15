@@ -45,7 +45,6 @@ export default function Patients() {
             <div className="mx-auto w-4/5 py-2">
                 <div className="flex flex-row-reverse">
                     <CreatePatientForm onCreated={() => {
-                        setIsLoading(true);
                         setError(null);
                         refreshPatients();
                     }} />
