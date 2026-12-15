@@ -7,7 +7,7 @@ import {
 import React from 'react';
 import { AppSidebar } from '@/components/app-sidebar';
 import { LoginPage } from '@/components/login-page';
-import { ClerkProvider, SignedIn, SignedOut } from '@clerk/nextjs'
+import { ClerkProvider, Show } from '@clerk/nextjs'
 
 const geistSans = Geist({
     variable: '--font-geist-sans',
@@ -45,12 +45,12 @@ export default function RootLayout({
                     </SidebarProvider>
                 ) : (
                     <ClerkProvider>
-                        <SignedOut>
+                        <Show when="signed-out">
                             <div className="min-h-screen w-full flex items-center justify-center">
                                 <LoginPage />
                             </div>
-                        </SignedOut>
-                        <SignedIn>
+                        </Show>
+                        <Show when="signed-in">
                             <SidebarProvider defaultOpen={true}>
                                 <AppSidebar />
                                 <main className="flex-1 w-full">
@@ -58,7 +58,7 @@ export default function RootLayout({
                                     {children}
                                 </main>
                             </SidebarProvider>
-                        </SignedIn>
+                        </Show>
                     </ClerkProvider>
                 )}
             </body>
