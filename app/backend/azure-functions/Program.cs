@@ -6,11 +6,11 @@ using Microsoft.Extensions.Hosting;
 
 IHostBuilder builder = new HostBuilder()
     .ConfigureFunctionsWebApplication()
-    .ConfigureServices(services =>
+    .ConfigureServices((context, services) =>
     {
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
-        services.AddApiServices();
+        services.AddApiServices(context.HostingEnvironment, context.Configuration);
     });
     builder.ConfigureAppConfiguration((context, config) =>
     {

@@ -20,6 +20,7 @@ This file applies to the entire repository. Before changing a subproject, also r
 - Treat patient and order data as sensitive: do not put real values in logs, examples, screenshots, or tests. Never commit keys, tokens, or connection strings.
 - The project is not in production yet. Breaking changes are acceptable when they simplify the implementation; update all affected callers and contracts in the same change.
 - Change infrastructure, secrets, deployment workflows, or remote data only when required by the task. Report any required configuration changes.
+- When all requirements are satisfied, open a pull request with concise description of what changes. Focus explaination on rationale, design decisions, trade-offs and impact of changes.
 
 ## Verification
 

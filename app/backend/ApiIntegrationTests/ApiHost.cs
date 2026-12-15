@@ -43,15 +43,15 @@ internal sealed class ApiHost : IAsyncDisposable
                 new Dictionary<string, string?> { ["Clerk:JwksUrl"] = "https://example.test/jwks" }))
             .ConfigureWebHost(web => web
             .UseTestServer()
-            .ConfigureServices(services =>
+            .ConfigureServices((context, services) =>
             {
                 services.AddRouting();
                 services.AddMvcCore();
-                services.AddApiServices();
+                services.AddApiServices(context.HostingEnvironment, context.Configuration);
                 services.Replace(ServiceDescriptor.Singleton<IPatientRepository, InMemoryPatients>());
                 services.Replace(ServiceDescriptor.Singleton<IOrderRepository, InMemoryOrders>());
                 services.Replace(ServiceDescriptor.Singleton<IBlobStorageService>(blobStorage));
-                services.Replace(ServiceDescriptor.Singleton<IClerkTokenValidator>(tokenValidator));
+                services.Replace(ServiceDescriptor.Singleton<IUploadTokenValidator>(tokenValidator));
                 services.AddTransient<PatientsController>();
                 services.AddTransient<OrdersController>();
                 services.AddTransient<StorageController>();
@@ -108,14 +108,9 @@ internal sealed class InMemoryOrders : IOrderRepository
     public Task<List<OrderModel>> GetAllAsync(CancellationToken ct) => Task.FromResult(_orders.ToList());
 }
 
-internal sealed class FakeTokenValidator : IClerkTokenValidator
+internal sealed class FakeTokenValidator : IUploadTokenValidator
 {
-    public List<string> Tokens { get; } = [];
-    public Task<bool> ValidateAsync(string token)
-    {
-        Tokens.Add(token);
-        return Task.FromResult(token == "valid-test-token");
-    }
+    public Task<bool> ValidateAsync(string? token) => Task.FromResult(token == "valid-test-token");
 }
 
 internal sealed class FakeBlobStorage : IBlobStorageService
