@@ -15,7 +15,10 @@ export default function Patients() {
     useEffect(() => {
         patientClient.getPatients()
             .then(data => {
-                setPatients(data);
+                setPatients(current => [
+                    ...current,
+                    ...data.filter(patient => !current.some(created => created.id === patient.id)),
+                ]);
                 setIsLoading(false);
             })
             .catch(err => {
@@ -31,11 +34,14 @@ export default function Patients() {
             </header>
             <div className="mx-auto w-4/5 py-2">
                 <div className="flex flex-row-reverse">
-                    <CreatePatientForm />
+                    <CreatePatientForm onCreated={patient => setPatients(current => [
+                        patient,
+                        ...current.filter(existing => existing.id !== patient.id),
+                    ])} />
                 </div>
                 {isLoading && <div className="text-center p-4">Loading patients...</div>}
                 {error && <div className="text-center p-4 text-red-600">Error: {error}</div>}
-                {!isLoading && !error && <DataTable columns={columns} data={patients} />}
+                {!isLoading && (!error || patients.length > 0) && <DataTable columns={columns} data={patients} />}
             </div>
         </div>
     );
