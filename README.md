@@ -19,7 +19,7 @@ Start Azurite separately. In `app/backend/azure-functions/local.settings.json`, 
 "BlobStorage__ContainerName": "uploads"
 ```
 
-MongoDB creates the database and collections on first use. MongoDB data persists in the Docker volume `mongodb_data` across container restarts. Stop the container with `docker compose stop`. The local database starts empty and does not use Atlas data. Use an Azure Blob Storage connection string and container name in deployed environments instead of `UseDevelopmentStorage=true`.
+MongoDB creates the database and collections on first use. Use an Azure Blob Storage connection string and container name in deployed environments instead of `UseDevelopmentStorage=true`.
 
 From the repository root, start the API:
 
