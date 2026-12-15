@@ -5,7 +5,7 @@ Install the .NET 10 SDK, Azure Functions Core Tools v4, Node.js 20 or later, and
 From the repository root, start the local MongoDB instance:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait
 ```
 
 In `app/backend/azure-functions/local.settings.json`, set these entries inside `Values` (preserving the other local settings). If you use Clerk sign-in, also set `Clerk__JwksUrl` to the JWKS URL for your Clerk instance (`https://<your-clerk-domain>/.well-known/jwks.json`):
@@ -19,7 +19,7 @@ In `app/backend/azure-functions/local.settings.json`, set these entries inside `
 "BlobStorage__ContainerName": "uploads"
 ```
 
-MongoDB creates the database and collections on first use. Use an Azure Blob Storage connection string and container name in deployed environments instead of `UseDevelopmentStorage=true`.
+MongoDB creates the database and collections on first use. Compose initializes a single-node replica set so order creation can use transactions. Use an Azure Blob Storage connection string and container name in deployed environments instead of `UseDevelopmentStorage=true`.
 
 From the repository root, start the API:
 

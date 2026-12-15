@@ -23,11 +23,11 @@ bash scripts/check.sh
 For the Functions host suite, install Azure Functions Core Tools 4.17.0 and Azurite 3.38.0 on your PATH. These are the versions used in CI. Free up the default Azurite ports 10000–10002 and MongoDB port 27017 before starting. From the repository root:
 
 ```bash
-docker compose -p functions-host-tests -f docker-compose.yaml -f docker-compose.tests.yaml up -d --wait --wait-timeout 60 mongodb
+docker compose -p functions-host-tests up -d --wait --wait-timeout 60 mongodb
 bash scripts/test-functions-host.sh
-docker compose -p functions-host-tests -f docker-compose.yaml -f docker-compose.tests.yaml down --volumes
+docker compose -p functions-host-tests down --volumes
 ```
 
-The Compose override initializes replica set `rs0`. The startup command waits until MongoDB has a writable primary, and the last command removes the test project's MongoDB volume. If you already have a writable `rs0` replica set on loopback port 27017, run only the test script. It creates its own database.
+Compose initializes replica set `rs0`. The startup command waits until MongoDB has a writable primary, and the last command removes the test project's MongoDB volume. If you already have a writable `rs0` replica set on loopback port 27017, run only the test script. It creates its own database.
 
 GitHub Actions runs both backend jobs on pushes and pull requests. The fast job builds the solution and runs the tests outside the `FunctionsHost` category. The host job starts MongoDB and runs the same test script as above, then removes the CI containers and volume even if the tests fail.
