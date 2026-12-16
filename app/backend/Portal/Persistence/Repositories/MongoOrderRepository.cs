@@ -25,7 +25,7 @@ public class MongoOrderRepository : IOrderRepository
         _counters = database.GetCollection<BsonDocument>(mongoDBOptions.CountersCollection);
     }
 
-    public async Task<OrderModel> CreateAsync(Order order, CancellationToken cancellationToken)
+    public async Task<OrderModel> CreateAsync(Order order, CancellationToken ct)
     {
         OrganizationKey org = _organizationCtx.Key;
         var counterFilter = Builders<BsonDocument>.Filter.Eq(
@@ -38,14 +38,14 @@ public class MongoOrderRepository : IOrderRepository
                 counterFilter,
                 Builders<BsonDocument>.Update.SetOnInsert("seq", 0),
                 new UpdateOptions { IsUpsert = true, Collation = Collation.Simple },
-                cancellationToken);
+                ct);
         }
         catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
         {
             // Another invocation inserted this counter while we were initializing it.
         }
 
-        using IClientSessionHandle session = await _client.StartSessionAsync(cancellationToken: cancellationToken);
+        using IClientSessionHandle session = await _client.StartSessionAsync(cancellationToken: ct);
 
         return await session.WithTransactionAsync(async (sess, ct) =>
         {
@@ -63,15 +63,15 @@ public class MongoOrderRepository : IOrderRepository
             await _orders.InsertOneAsync(sess, orderModel, options: null, ct);
 
             return orderModel;
-        }, cancellationToken: cancellationToken);
+        }, cancellationToken: ct);
     }
 
-    public Task<List<OrderModel>> GetAllAsync(CancellationToken cancellationToken)
+    public Task<List<OrderModel>> GetAllAsync(CancellationToken ct)
     {
         var (provider, organizationId) = _organizationCtx.Key;
         return _orders
             .Find(order => order.OrganizationProvider == provider && order.OrganizationId == organizationId,
                 new FindOptions { Collation = Collation.Simple })
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
     }
 }
