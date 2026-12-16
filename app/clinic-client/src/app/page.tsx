@@ -1,6 +1,7 @@
 'use client';
 
 import CreateOrderForm from '@/components/forms/CreateOrder';
+import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { patientClient } from '@/lib/api/patientClient';
 import { useEffect, useState } from 'react';
@@ -38,8 +39,10 @@ export default function Home() {
                         <CreateOrderForm
                             patients={patients}
                             sheetTrigger={
-                                <SheetTrigger className="rounded-xl bg-primary font-bold text-primary-foreground hover:bg-primary/90 active:bg-primary/80">
-                                    Créer une commande
+                                <SheetTrigger asChild>
+                                    <Button className="rounded-xl bg-primary font-bold text-primary-foreground hover:bg-primary/90 active:bg-primary/80">
+                                        Créer une commande
+                                    </Button>
                                 </SheetTrigger>
                             }
                         />
