@@ -4,6 +4,8 @@ using Microsoft.Extensions.Hosting;
 using Portal.Options;
 using Portal.Repositories;
 using Portal.Services;
+using Portal.Tenancy;
+using Portal.Middlewares;
 
 namespace Portal;
 
@@ -15,12 +17,15 @@ public static class ServiceCollectionExtensions
         IConfiguration? configuration = null)
     {
         services.AddHttpClient();
+        services.AddScoped<ClinicContext>();
+        services.AddScoped<TenantContextInitializer>();
+        services.AddSingleton<TenantAuthorizer>();
         services.AddOptions<LocalAuthBypassOptions>()
             .BindConfiguration(LocalAuthBypassOptions.SectionName)
             .Validate(options => !options.Enabled || environment?.IsDevelopment() == true,
                 "Local auth bypass is only allowed in Development.")
             .ValidateOnStart();
-        var localAuthBypassEnabled = environment?.IsDevelopment() == true &&
+        bool localAuthBypassEnabled = environment?.IsDevelopment() == true &&
             configuration?.GetValue<bool>($"{LocalAuthBypassOptions.SectionName}:Enabled") == true;
         if (localAuthBypassEnabled)
         {

@@ -1,6 +1,4 @@
-using Portal.Repositories;
 using Portal.Services;
-using Portal.Tenancy;
 using MongoDB.Driver;
 using Microsoft.Extensions.Options;
 using Portal.Options;
@@ -27,7 +25,6 @@ IHostBuilder builder = new HostBuilder()
         services.AddPortal(context.HostingEnvironment, context.Configuration);
         services.AddSingleton<IMongoClient>(provider =>
             new MongoClient(provider.GetRequiredService<IOptions<MongoDBOptions>>().Value.ConnectionString));
-        services.AddScoped<ClinicContext>();
         services.AddSingleton<IClerkTokenValidator>(provider =>
             provider.GetRequiredService<ClerkTokenValidator>());
         services.Configure<JsonOptions>(options =>

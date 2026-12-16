@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Middleware;
-using Portal.Services;
+using Portal.Middlewares;
 
 namespace azure_functions;
 
-public sealed class TenantAuthorizationMiddleware(IClerkTokenValidator validator) : IFunctionsWorkerMiddleware
+public sealed class TenantAuthorizationMiddleware(TenantAuthorizer tenantAuthorizer) : IFunctionsWorkerMiddleware
 {
-    internal const string OrganizationIdKey = "TenantAuthorizationMiddleware.OrganizationId";
+    internal const string SessionKey = "TenantAuthorizationMiddleware.Session";
 
     public async Task Invoke(FunctionContext context, FunctionExecutionDelegate next)
     {
@@ -18,30 +18,23 @@ public sealed class TenantAuthorizationMiddleware(IClerkTokenValidator validator
         // Prevent shared caches from retaining sensitive clinic responses.
         http.Response.Headers.CacheControl = "private, no-store";
 
-        var authorization = http.Request.Headers.Authorization;
-        if (authorization.Count != 1
-            || !AuthenticationHeaderValue.TryParse(authorization[0], out var header)
-            || !string.Equals(header.Scheme, "Bearer", StringComparison.OrdinalIgnoreCase)
-            || string.IsNullOrWhiteSpace(header.Parameter))
+        var headers = http.Request.Headers.Authorization;
+        if (headers.Count != 1 || !AuthenticationHeaderValue.TryParse(headers[0], out var authorization))
         {
             RejectUnauthorized(context, http.Response);
             return;
         }
 
-        var session = await validator.ValidateAsync(header.Parameter, context.CancellationToken);
-        if (session is null)
+        var result = await tenantAuthorizer.AuthorizeAsync(
+            authorization,
+            context.CancellationToken);
+        if (result.Session is null)
         {
             RejectUnauthorized(context, http.Response);
             return;
         }
 
-        if (session.OrganizationId is not { } organizationId)
-        {
-            context.GetInvocationResult().Value = new StatusCodeResult(StatusCodes.Status403Forbidden);
-            return;
-        }
-
-        context.Items[OrganizationIdKey] = organizationId;
+        context.Items[SessionKey] = result.Session;
         await next(context);
     }
 

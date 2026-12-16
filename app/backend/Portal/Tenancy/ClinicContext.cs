@@ -7,20 +7,13 @@ public sealed class ClinicContext
 {
     private ClinicKey? _key;
 
-    public ClinicKey Key => _key
-        ?? throw new InvalidOperationException("A verified clinic is required.");
+    public ClinicKey Key => _key ?? throw new InvalidOperationException("Clinic context has not been initialized.");
 
-    public void Initialize(string organizationProvider, string organizationId)
+    public void Initialize(string organizationId)
     {
-        if (string.IsNullOrEmpty(organizationProvider)
-            || !organizationProvider.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))
+        if (string.IsNullOrWhiteSpace(organizationId))
         {
-            throw new ArgumentException("Invalid organization provider.", nameof(organizationProvider));
-        }
-
-        if (!IsOrganizationId(organizationId))
-        {
-            throw new ArgumentException("Invalid Clerk organization ID.", nameof(organizationId));
+            throw new ArgumentException("Invalid organization ID", nameof(organizationId));
         }
 
         if (_key is not null)
@@ -28,11 +21,7 @@ public sealed class ClinicContext
             throw new InvalidOperationException("The clinic context has already been initialized.");
         }
 
-        _key = new ClinicKey(organizationProvider, organizationId);
+        // Only clerk is supported right now.
+        _key = new ClinicKey("clerk", organizationId);
     }
-
-    public static bool IsOrganizationId(string? value) =>
-        value is { Length: > 4 and <= 128 }
-        && value.StartsWith("org_", StringComparison.Ordinal)
-        && value[4..].All(char.IsAsciiLetterOrDigit);
 }

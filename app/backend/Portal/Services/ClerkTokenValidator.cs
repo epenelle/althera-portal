@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using Portal.Options;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Tokens;
-using Portal.Tenancy;
 using Microsoft.IdentityModel.JsonWebTokens;
 using System.Text.Json;
 
@@ -17,6 +16,12 @@ public sealed record ClerkSession(string? OrganizationId);
 
 public interface IClerkTokenValidator
 {
+    /// <summary>
+    /// Validates the specified token and returns the associated Clerk session if valid, otherwise null.
+    /// </summary>
+    /// <param name="token">The token to validate.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The associated Clerk session if the token is valid, otherwise null.</returns>
     Task<ClerkSession?> ValidateAsync(string token, CancellationToken cancellationToken);
 }
 
@@ -35,13 +40,19 @@ public sealed class ClerkTokenValidator : IClerkTokenValidator, IUploadTokenVali
 
     public async Task<bool> ValidateAsync(string? token)
     {
-        if (string.IsNullOrWhiteSpace(token)) return false;
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return false;
+        }
+
         try { return await ValidateSessionAsync(token, CancellationToken.None) is not null; }
         catch (Exception) { return false; }
     }
 
-    public Task<ClerkSession?> ValidateAsync(string token, CancellationToken cancellationToken) =>
-        ValidateSessionAsync(token, cancellationToken);
+    public Task<ClerkSession?> ValidateAsync(string token, CancellationToken cancellationToken)
+    {
+        return ValidateSessionAsync(token, cancellationToken);
+    }
 
     private async Task<ClerkSession?> ValidateSessionAsync(string token, CancellationToken cancellationToken)
     {
@@ -94,8 +105,8 @@ public sealed class ClerkTokenValidator : IClerkTokenValidator, IUploadTokenVali
             return new ClerkSession(null);
         }
 
-        var organizationId = ReadOrganizationId(claims);
-        return new ClerkSession(ClinicContext.IsOrganizationId(organizationId) ? organizationId : null);
+        string? organizationId = ReadOrganizationId(claims);
+        return new ClerkSession(organizationId);
     }
 
     private static string? ReadOrganizationId(JsonElement claims)
@@ -110,24 +121,25 @@ public sealed class ClerkTokenValidator : IClerkTokenValidator, IUploadTokenVali
             ? number switch
             {
                 1 => ReadString(claims, "org_id"),
-                2 when claims.TryGetProperty("o", out var organization) && organization.ValueKind == JsonValueKind.Object
-                    => ReadString(organization, "id"),
+                2 when claims.TryGetProperty("o", out var organization) && organization.ValueKind == JsonValueKind.Object => ReadString(organization, "id"),
                 _ => null,
             }
             : null;
     }
 
-    private static string? ReadString(JsonElement claims, string name) =>
-        claims.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+    private static string? ReadString(JsonElement claims, string name)
+    {
+        return claims.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetString()
             : null;
+    }
 
     private sealed class JwksRetriever : IConfigurationRetriever<JsonWebKeySet>
     {
         public async Task<JsonWebKeySet> GetConfigurationAsync(
             string address, IDocumentRetriever retriever, CancellationToken cancellationToken)
         {
-            var document = await retriever.GetDocumentAsync(address, cancellationToken);
+            string document = await retriever.GetDocumentAsync(address, cancellationToken);
             return new JsonWebKeySet(document);
         }
     }
