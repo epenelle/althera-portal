@@ -3,6 +3,7 @@
 import CreateOrderForm from '@/components/forms/CreateOrder';
 import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import { patientClient } from '@/lib/api/patientClient';
 import { useEffect, useState } from 'react';
 import type { Patient } from '@/lib/api/patientClient';
@@ -34,7 +35,10 @@ export default function Home() {
                 <div className="mx-auto mt-4 grid h-40 w-4/5 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                     {/* TODO : Not sure we should display a loading state here. We should only load patients when needed. */}
                     {isLoading ? (
-                        <div className="text-center">Loading...</div>
+                        <div className="flex items-center justify-center" role="status" aria-label="Chargement des patients">
+                            <Skeleton className="h-10 w-48" />
+                            <span className="sr-only">Chargement des patients...</span>
+                        </div>
                     ) : (
                         <CreateOrderForm
                             patients={patients}

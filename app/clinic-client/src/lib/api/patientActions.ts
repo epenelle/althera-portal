@@ -31,7 +31,7 @@ export async function getPatients(signal?: AbortSignal): Promise<Patient[]> {
     });
 
     if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`Failed to fetch patients, status: ${response.status}`);
     }
 
     return response.json();
@@ -44,7 +44,7 @@ export async function getPatient(id: string): Promise<Patient> {
     });
 
     if (!response.ok) {
-        throw new Error(`Failed to fetch patients, status: ${response.status}`);
+        throw new Error(`Failed to fetch patient, status: ${response.status}`);
     }
 
     return response.json();
