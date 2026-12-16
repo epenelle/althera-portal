@@ -4,6 +4,7 @@ import { Order, columns } from './columns';
 import CreateOrderForm from '../../components/forms/CreateOrder';
 import { DataTable } from './data-table';
 import { SheetTrigger } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import { orderClient } from '@/lib/api/orderClient';
 import { patientClient } from '@/lib/api/patientClient';
 import { useEffect, useState } from 'react';
@@ -47,7 +48,18 @@ export default function Orders() {
             </header>
             <div className="mx-auto w-4/5 py-2">
                 {isLoading ? (
-                    <div className="text-center p-4">Loading patients...</div>
+                    <div className="space-y-4 py-4" role="status" aria-label="Chargement des commandes">
+                        <div className="flex justify-end">
+                            <Skeleton className="h-10 w-[150px]" />
+                        </div>
+                        <div className="space-y-3 rounded-md border p-4">
+                            <Skeleton className="h-8 w-full" />
+                            {Array.from({ length: 5 }, (_, index) => (
+                                <Skeleton key={index} className="h-10 w-full" />
+                            ))}
+                        </div>
+                        <span className="sr-only">Chargement des commandes...</span>
+                    </div>
                 ) : (
                     <>
                         <div className="flex flex-row-reverse">
