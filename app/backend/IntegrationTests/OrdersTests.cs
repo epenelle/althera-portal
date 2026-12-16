@@ -10,9 +10,9 @@ namespace IntegrationTests;
 public class OrdersTests(FunctionsHostFixture host) : IClassFixture<FunctionsHostFixture>
 {
     [Fact]
-    public async Task OrderCreationCommitsOrdersWithConsecutiveNumbers()
+    public async Task WithManyOrders_WhenCreated_OrdersHasConsecutiveNumbers()
     {
-        const string patientPayload = """{ "firstName": "Test", "lastName": "Patient" }""";
+        const string patientPayload = /*lang=json,strict*/ """{ "firstName": "Test", "lastName": "Patient" }""";
         using var patientResponse = await host.Client.PostAsync("/api/patients", new StringContent(patientPayload, Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.Created, patientResponse.StatusCode);
         var patient = await patientResponse.Content.ReadFromJsonAsync<JsonElement>();
@@ -54,7 +54,7 @@ public class OrdersTests(FunctionsHostFixture host) : IClassFixture<FunctionsHos
 
     private async Task<Guid> CreateOrderAsync(Guid patientId)
     {
-        var payload = $$"""
+        string payload = /*lang=json,strict*/ $$"""
             {
               "patientId": "{{patientId}}",
               "limb": "leg",

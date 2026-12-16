@@ -10,11 +10,11 @@ namespace IntegrationTests;
 public class PatientsTests(FunctionsHostFixture host) : IClassFixture<FunctionsHostFixture>
 {
     [Fact]
-    public async Task PatientCanBeCreatedAndRead()
+    public async Task WithExistingPatient_WhenRead_ReturnsPatient()
     {
         const string firstName = "Test";
         const string lastName = "Patient";
-        var payload = $$"""
+        string payload = /*lang=json,strict*/ $$"""
             { "firstName": "{{firstName}}", "lastName": "{{lastName}}" }
             """;
         using var created = await host.Client.PostAsync("/api/patients", new StringContent(payload, Encoding.UTF8, "application/json"));
@@ -36,7 +36,7 @@ public class PatientsTests(FunctionsHostFixture host) : IClassFixture<FunctionsH
     }
 
     [Fact]
-    public async Task LookupRejectsInvalidIdAndReturnsNotFoundForUnknownId()
+    public async Task Patientlookup_Unknownid_ReturnsNotFound()
     {
         using var invalid = await host.Client.GetAsync("/api/patients/not-a-guid");
         using var missing = await host.Client.GetAsync($"/api/patients/{Guid.NewGuid()}");
@@ -48,7 +48,7 @@ public class PatientsTests(FunctionsHostFixture host) : IClassFixture<FunctionsH
     [InlineData("")]
     [InlineData("null")]
     [InlineData("{}")]
-    public async Task CreateRejectsInvalidBody(string body)
+    public async Task WithInvalidBody_WhenCreate_ReturnsBadRequest(string body)
     {
         using var response = await host.Client.PostAsync("/api/patients", new StringContent(body, Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
