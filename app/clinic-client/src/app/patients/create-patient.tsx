@@ -33,7 +33,7 @@ const formSchema = z.object({
     phone: z.string().optional(),
 });
 
-export function CreatePatientForm() {
+export function CreatePatientForm({ onCreated }: { onCreated: () => void }) {
     const getClinicToken = useClinicToken();
     const [open, setOpen] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
@@ -56,7 +56,10 @@ export function CreatePatientForm() {
             setOpen(false);
         } catch {
             setSubmitError('Une erreur est survenue lors de la création du patient. Réessayez.');
+            return;
         }
+
+        onCreated();
     }
 
     return (

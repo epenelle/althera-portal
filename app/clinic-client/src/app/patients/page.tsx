@@ -15,9 +15,12 @@ export default function Patients() {
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const activeRequest = useRef<AbortController | null>(null);
 
-    useEffect(() => {
+    const refreshPatients = useCallback(() => {
+        activeRequest.current?.abort();
         const controller = new AbortController();
+        activeRequest.current = controller;
         getClinicToken()
             .then(token => {
                 controller.signal.throwIfAborted();
@@ -26,6 +29,7 @@ export default function Patients() {
             .then(data => {
                 if (controller.signal.aborted) return;
                 setPatients(data);
+                setError(null);
                 setIsLoading(false);
             })
             .catch(err => {
@@ -33,8 +37,22 @@ export default function Patients() {
                 setError(err.message);
                 setIsLoading(false);
             });
-        return () => controller.abort();
     }, [getClinicToken]);
+
+    useEffect(() => {
+        refreshPatients();
+        return () => {
+            activeRequest.current?.abort();
+            activeRequest.current = null;
+        };
+    }, [refreshPatients]);
+
+    function handlePatientCreated() {
+        // A save may finish after the patient page unmounts during a clinic switch.
+        if (activeRequest.current) {
+            refreshPatients();
+        }
+    }
 
     return (
         <div>
@@ -43,7 +61,7 @@ export default function Patients() {
             </header>
             <div className="mx-auto w-4/5 py-2">
                 <div className="flex flex-row-reverse">
-                    <CreatePatientForm />
+                    <CreatePatientForm onCreated={handlePatientCreated} />
                 </div>
                 {isLoading && (
                     <div className="space-y-3 rounded-md border p-4" role="status" aria-label="Loading patients">

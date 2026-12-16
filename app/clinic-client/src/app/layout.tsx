@@ -41,7 +41,7 @@ export default function RootLayout({
                         <AppSidebar />
                         <main className="flex-1 w-full">
                             <SidebarTrigger />
-                            <ClinicContent>{children}</ClinicContent>
+                            {children}
                         </main>
                     </SidebarProvider>
                 ) : (
@@ -56,7 +56,7 @@ export default function RootLayout({
                                 <AppSidebar />
                                 <main className="flex-1 w-full">
                                     <SidebarTrigger />
-                                    {children}
+                                    <ClinicContent>{children}</ClinicContent>
                                 </main>
                             </SidebarProvider>
                         </SignedIn>
