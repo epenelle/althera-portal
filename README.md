@@ -5,7 +5,7 @@ Install the .NET 10 SDK, Azure Functions Core Tools v4, Node.js 20 or later, and
 From the repository root, start the local MongoDB instance:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait
 ```
 
 In `app/backend/azure-functions/local.settings.json`, set these entries inside `Values` (preserving the other local settings). If you use Clerk sign-in, also set `Clerk__JwksUrl` to the JWKS URL for your Clerk instance (`https://<your-clerk-domain>/.well-known/jwks.json`):
@@ -43,3 +43,5 @@ To run the build and static checks from the repository root:
 ```bash
 bash scripts/check.sh
 ```
+
+See the [backend test strategy](docs/backend-test-strategy.md) for coverage and instructions for running the Azure Functions host tests.
