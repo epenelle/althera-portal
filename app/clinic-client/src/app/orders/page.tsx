@@ -3,6 +3,7 @@
 import { Order, columns } from './columns';
 import CreateOrderForm from '../../components/forms/CreateOrder';
 import { DataTable } from './data-table';
+import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { orderClient } from '@/lib/api/orderClient';
@@ -66,8 +67,10 @@ export default function Orders() {
                             <CreateOrderForm
                                 patients={patients}
                                 sheetTrigger={
-                                    <SheetTrigger className="w-[150px] rounded-md p-2 bg-primary-dark-blue text-light-white hover:bg-secondary-dark-blue">
-                                        Créer
+                                    <SheetTrigger asChild>
+                                        <Button>
+                                            Créer
+                                        </Button>
                                     </SheetTrigger>
                                 }
                             />
