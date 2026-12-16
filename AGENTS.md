@@ -6,7 +6,7 @@ This file applies to the entire repository. Before changing a subproject, also r
 
 - `app/clinic-client/`: Next.js 16, React 19, and TypeScript frontend.
 - `app/backend/azure-functions/`: HTTP endpoints and Azure Functions v4 host configuration, targeting .NET 10.
-- `app/backend/Portal/`: domain models, DTOs, services, and access to MongoDB and Azure Blob Storage. The solution file is `althera-portal.sln`.
+- `app/backend/Portal/`: domain models, DTOs, services, and access to MongoDB and Azure Blob Storage. The solution file is `althera-portal.slnx`.
 - `app/backend/PortalTests/`: tests for host-independent Portal behavior.
 - `.github/workflows/`: API deployment.
 
