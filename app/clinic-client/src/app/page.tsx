@@ -40,7 +40,7 @@ export default function Home() {
                             patients={patients}
                             sheetTrigger={
                                 <SheetTrigger asChild>
-                                    <Button className="rounded-xl bg-primary font-bold text-primary-foreground hover:bg-primary/90 active:bg-primary/80">
+                                    <Button className="h-full text-base">
                                         Créer une commande
                                     </Button>
                                 </SheetTrigger>
