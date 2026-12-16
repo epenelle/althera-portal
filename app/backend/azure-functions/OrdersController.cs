@@ -74,6 +74,10 @@ public class OrdersController
             
             return new CreatedResult($"/api/orders/{createdOrder.Id}", createdOrder);
         }
+        catch (ValidationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating order");

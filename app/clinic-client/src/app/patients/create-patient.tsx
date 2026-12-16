@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { useClinicToken } from '@/hooks/use-clinic-token';
 import { patientClient } from '@/lib/api/patientClient';
 
 const formSchema = z.object({
@@ -33,6 +34,7 @@ const formSchema = z.object({
 });
 
 export function CreatePatientForm() {
+    const getClinicToken = useClinicToken();
     const [open, setOpen] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const form = useForm<z.infer<typeof formSchema>>({
@@ -49,7 +51,7 @@ export function CreatePatientForm() {
         setSubmitError(null);
 
         try {
-            await patientClient.createPatient(values);
+            await patientClient.createPatient(values, await getClinicToken());
             form.reset();
             setOpen(false);
         } catch {

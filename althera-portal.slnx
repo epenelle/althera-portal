@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/app/" />
+  <Folder Name="/app/server/">
+    <Project Path="app/backend/azure-functions/azure-functions.csproj" />
+    <Project Path="app/backend/IntegrationTests/IntegrationTests.csproj" />
+    <Project Path="app/backend/Portal/Portal.csproj" />
+    <Project Path="app/backend/PortalTests/PortalTests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Folder Name="/Solution Items/.github/" />
+</Solution>

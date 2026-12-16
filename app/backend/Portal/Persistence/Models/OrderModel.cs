@@ -5,6 +5,8 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System;
 
+using Portal.Tenancy;
+
 namespace Portal.Persistence.Models;
 
 public class OrderModel
@@ -12,6 +14,12 @@ public class OrderModel
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId Id { get; init; }
+
+    [BsonRequired]
+    public required string OrganizationProvider { get; init; }
+
+    [BsonRequired]
+    public required string OrganizationId { get; init; }
 
     [BsonRequired]
     [BsonGuidRepresentation(GuidRepresentation.Standard)]
@@ -48,11 +56,13 @@ public class OrderModel
 
 public static class OrderModelExtensions
 {
-    public static OrderModel FromDomain(this Order order, int orderNumber)
+    public static OrderModel FromDomain(this Order order, ClinicKey clinic, int orderNumber)
     {
         return new OrderModel
         {
             Id = ObjectId.GenerateNewId(),
+            OrganizationProvider = clinic.OrganizationProvider,
+            OrganizationId = clinic.OrganizationId,
             OrderId = order.Id,
             OrderNumber = orderNumber,
             PatientId = order.PatientId,

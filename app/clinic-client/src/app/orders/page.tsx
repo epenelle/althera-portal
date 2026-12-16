@@ -1,5 +1,6 @@
 'use client';
 
+import { useClinicToken } from '@/hooks/use-clinic-token';
 import { Order, columns } from './columns';
 import CreateOrderForm from '../../components/forms/CreateOrder';
 import { DataTable } from './data-table';
@@ -10,6 +11,7 @@ import { useEffect, useState } from 'react';
 import type { Patient } from '@/lib/api/patientClient';
 
 export default function Orders() {
+    const getClinicToken = useClinicToken();
     const [orders, setOrders] = useState<Order[]>([]);
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -19,26 +21,29 @@ export default function Orders() {
 
         const loadData = async () => {
             try {
+                const token = await getClinicToken();
+                controller.signal.throwIfAborted();
                 const [loadedOrders, loadedPatients] = await Promise.all([
-                    orderClient.getOrders(controller.signal),
-                    patientClient.getPatients(controller.signal),
+                    orderClient.getOrders(token, controller.signal),
+                    patientClient.getPatients(token, controller.signal),
                 ]);
 
+                if (controller.signal.aborted) return;
                 setOrders(loadedOrders);
                 setPatients(loadedPatients);
             } catch (error) {
-                if ((error as Error).name !== 'AbortError') {
+                if (!controller.signal.aborted) {
                     console.error('Failed to load orders or patients:', error);
                 }
             } finally {
-                setIsLoading(false);
+                if (!controller.signal.aborted) setIsLoading(false);
             }
         };
 
         loadData();
 
         return () => { controller.abort(); };
-    }, []);
+    }, [getClinicToken]);
 
     return (
         <div>

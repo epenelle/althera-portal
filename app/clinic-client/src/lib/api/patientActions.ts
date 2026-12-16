@@ -1,11 +1,4 @@
-import { API_BASE_URL, defaultHeaders } from './config';
-
-const getUrlWithKey = (endpoint: string) => {
-    const route = `${API_BASE_URL}${endpoint}`;
-    console.log('API_BASE_URL:', API_BASE_URL);
-    console.log('API Route:', route);
-    return route;
-};
+import { API_BASE_URL, clinicHeaders } from './config';
 
 export interface Patient {
     id: string;
@@ -23,10 +16,10 @@ export interface CreatePatientRequest {
     phone?: string;
 }
 
-export async function getPatients(signal?: AbortSignal): Promise<Patient[]> {
-    const response = await fetch(getUrlWithKey('/patients'), {
+export async function getPatients(token: string, signal?: AbortSignal): Promise<Patient[]> {
+    const response = await fetch(`${API_BASE_URL}/patients`, {
         method: 'GET',
-        headers: defaultHeaders,
+        headers: clinicHeaders(token),
         signal,
     });
 
@@ -37,10 +30,10 @@ export async function getPatients(signal?: AbortSignal): Promise<Patient[]> {
     return response.json();
 }
 
-export async function getPatient(id: string): Promise<Patient> {
-    const response = await fetch(getUrlWithKey(`/patients/${id}`), {
+export async function getPatient(id: string, token: string): Promise<Patient> {
+    const response = await fetch(`${API_BASE_URL}/patients/${encodeURIComponent(id)}`, {
         method: 'GET',
-        headers: defaultHeaders,
+        headers: clinicHeaders(token),
     });
 
     if (!response.ok) {
@@ -50,10 +43,10 @@ export async function getPatient(id: string): Promise<Patient> {
     return response.json();
 }
 
-export async function createPatient(createPatientRequest: CreatePatientRequest): Promise<Patient> {
-    const response = await fetch(getUrlWithKey('/patients'), {
+export async function createPatient(createPatientRequest: CreatePatientRequest, token: string): Promise<Patient> {
+    const response = await fetch(`${API_BASE_URL}/patients`, {
         method: 'POST',
-        headers: defaultHeaders,
+        headers: clinicHeaders(token),
         body: JSON.stringify(createPatientRequest),
     });
 
