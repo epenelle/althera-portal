@@ -56,7 +56,7 @@ export default function Orders() {
                                 patients={patients}
                                 sheetTrigger={
                                     <SheetTrigger asChild>
-                                        <Button className="h-auto w-[150px] rounded-md bg-primary-dark-blue p-2 text-light-white hover:bg-secondary-dark-blue">
+                                        <Button>
                                             Créer
                                         </Button>
                                     </SheetTrigger>
