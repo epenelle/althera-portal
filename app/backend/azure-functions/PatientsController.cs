@@ -59,6 +59,10 @@ public class PatientsController
             var createdPatient = await _patientService.CreatePatientAsync(patientCreateRequest, ct);
             return new CreatedResult($"/api/patients/{createdPatient.Id}", createdPatient);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return new StatusCodeResult(StatusCodes.Status499ClientClosedRequest);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating patient");
@@ -84,6 +88,10 @@ public class PatientsController
             Patient? patient = await _patientService.GetPatientAsync(id_, ct);
             return patient is null ? new NotFoundResult() : new OkObjectResult(patient);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return new StatusCodeResult(StatusCodes.Status499ClientClosedRequest);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving patients");
@@ -98,6 +106,10 @@ public class PatientsController
         {
             List<Patient> patients = await _patientService.GetPatientsAsync(ct);
             return new OkObjectResult(patients);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return new StatusCodeResult(StatusCodes.Status499ClientClosedRequest);
         }
         catch (Exception ex)
         {

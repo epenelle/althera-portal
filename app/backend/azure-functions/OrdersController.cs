@@ -31,6 +31,10 @@ public class OrdersController
             List<OrderResponse> orders = await _orderService.GetOrdersAsync(ct);
             return new OkObjectResult(orders);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return new StatusCodeResult(StatusCodes.Status499ClientClosedRequest);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching orders");
@@ -77,6 +81,10 @@ public class OrdersController
         catch (ValidationException ex)
         {
             return new BadRequestObjectResult(ex.Message);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return new StatusCodeResult(StatusCodes.Status499ClientClosedRequest);
         }
         catch (Exception ex)
         {

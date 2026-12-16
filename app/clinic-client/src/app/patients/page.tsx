@@ -5,7 +5,9 @@ import { patientClient } from '@/lib/api/patientClient';
 import { columns } from './columns';
 import { CreatePatientForm } from './create-patient';
 import { DataTable } from './data-table';
-import { useEffect, useState } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Patient } from '@/lib/api/patientClient';
 
 export default function Patients() {
@@ -43,8 +45,19 @@ export default function Patients() {
                 <div className="flex flex-row-reverse">
                     <CreatePatientForm />
                 </div>
-                {isLoading && <div className="text-center p-4">Loading patients...</div>}
-                {error && <div className="text-center p-4 text-red-600">Error: {error}</div>}
+                {isLoading && (
+                    <div className="space-y-3 rounded-md border p-4" role="status" aria-label="Loading patients">
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton  className="aspect-video w-full" />
+                        <span className="sr-only">Loading patients...</span>
+                    </div>
+                )}
+                {error && (
+                    <Alert variant="destructive" className="my-4">
+                        <AlertTitle>Loading error</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
                 {!isLoading && !error && <DataTable columns={columns} data={patients} />}
             </div>
         </div>
