@@ -19,12 +19,12 @@ export function LoginPage() {
 
             <div className="mt-8 flex flex-col gap-3">
                 <SignInButton>
-                    <Button className="h-11 w-full rounded-xl bg-primary hover:bg-primary/90 active:bg-primary/80">
+                    <Button variant="secondary">
                         Se connecter
                     </Button>
                 </SignInButton>
                 <SignUpButton>
-                    <Button variant="secondary" className="h-11 w-full rounded-xl border border-border active:bg-secondary/70">
+                    <Button>
                         S'inscrire
                     </Button>
                 </SignUpButton>
