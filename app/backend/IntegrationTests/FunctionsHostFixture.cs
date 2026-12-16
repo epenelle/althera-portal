@@ -40,7 +40,7 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var appDirectory = Environment.GetEnvironmentVariable("FUNCTIONS_TEST_APP_DIR");
+        string? appDirectory = Environment.GetEnvironmentVariable("FUNCTIONS_TEST_APP_DIR");
         if (string.IsNullOrEmpty(appDirectory) || !File.Exists(Path.Combine(appDirectory, "functions.metadata")))
         {
             throw new InvalidOperationException("Run scripts/test-functions-host.sh to publish and test the Functions app.");
@@ -55,10 +55,10 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
         {
             await Uploads.CreateAsync();
             _containerCreated = true;
-            var jwksUrl = await StartJwksAsync();
+            string jwksUrl = await StartJwksAsync();
             using var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
-            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
             listener.Stop();
 
             _client = new HttpClient
@@ -98,8 +98,8 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
                 new
                 {
                     kty = "RSA", use = "sig", alg = "RS256", kid = "integration-test",
-                    n = Base64UrlEncoder.Encode(key.Modulus!),
-                    e = Base64UrlEncoder.Encode(key.Exponent!)
+                    n = Base64UrlEncoder.Encode(key.Modulus),
+                    e = Base64UrlEncoder.Encode(key.Exponent)
                 }
             }
         }));
@@ -117,16 +117,21 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
             RedirectStandardError = true,
             UseShellExecute = false
         };
-        foreach (var argument in new[] { "start", "--no-build", "--port", port.ToString(), "--timeout", "60" })
+        foreach (string? argument in new[] { "start", "--no-build", "--port", port.ToString(), "--timeout", "60" })
+        {
             start.ArgumentList.Add(argument);
+        }
 
         // Forward runtime settings only. In particular, exclude developer credentials and app settings.
         start.Environment.Clear();
-        foreach (var name in new[] { "PATH", "HOME", "SystemRoot", "TMPDIR", "TEMP", "TMP", "DOTNET_ROOT", "DOTNET_CLI_HOME" })
+        foreach (string? name in new[] { "PATH", "HOME", "SystemRoot", "TMPDIR", "TEMP", "TMP", "DOTNET_ROOT", "DOTNET_CLI_HOME" })
         {
             if (Environment.GetEnvironmentVariable(name) is { } value)
+            {
                 start.Environment[name] = value;
+            }
         }
+        
         start.Environment["FUNCTIONS_WORKER_RUNTIME"] = "dotnet-isolated";
         start.Environment["FUNCTIONS_CORE_TOOLS_TELEMETRY_OPTOUT"] = "1";
         start.Environment["AzureWebJobsStorage"] = StorageConnection;
@@ -152,11 +157,15 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
     private void CaptureOutput(string? line)
     {
         if (line is null)
+        {
             return;
+        }
 
         _hostOutput.Enqueue(line);
         if (_hostOutput.Count > 150)
+        {
             _hostOutput.TryDequeue(out _);
+        }
     }
 
     private async Task WaitUntilRunningAsync()
@@ -171,12 +180,15 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
                     using var response = await Client.GetAsync("/admin/host/status", deadline.Token);
                     if (response.IsSuccessStatusCode &&
                         (await response.Content.ReadFromJsonAsync<HostStatus>(deadline.Token))?.State == "Running")
+                    {
                         return;
+                    }
                 }
                 catch (HttpRequestException)
                 {
                     // The host may not be listening yet.
                 }
+                
                 await Task.Delay(250, deadline.Token);
             }
         }
@@ -192,7 +204,9 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
     public async Task DisposeAsync()
     {
         if (_disposed)
+        {
             return;
+        }
 
         _disposed = true;
         _client?.Dispose();
@@ -201,7 +215,10 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
             if (_functions is { } functions)
             {
                 if (!functions.HasExited)
+                {
                     functions.Kill(entireProcessTree: true);
+                }
+
                 await functions.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
                 functions.Dispose();
             }
@@ -210,7 +227,9 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
         {
             _signingKey.Dispose();
             if (_jwks is not null)
+            {
                 await _jwks.DisposeAsync();
+            }
 
             if (_containerCreated)
             {
