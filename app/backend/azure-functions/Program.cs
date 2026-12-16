@@ -15,12 +15,11 @@ using System.Text.Json.Serialization;
 using azure_functions;
 
 IHostBuilder builder = new HostBuilder()
-    .ConfigureFunctionsWebApplication(worker => worker.UseWhen<TenantAuthorizationMiddleware>(context =>
-        context.FunctionDefinition.Name != TestController.FunctionName
-        && context.FunctionDefinition.InputBindings.Values.Any(binding => string.Equals(binding.Type, FunctionBindingTypes.HttpTrigger, StringComparison.OrdinalIgnoreCase)))
-        .UseWhen<TenantContextMiddleware>(context =>
-            context.FunctionDefinition.Name != TestController.FunctionName
-            && context.FunctionDefinition.InputBindings.Values.Any(binding => string.Equals(binding.Type, FunctionBindingTypes.HttpTrigger, StringComparison.OrdinalIgnoreCase))))
+    .ConfigureFunctionsWebApplication(worker => 
+        worker
+            .UseWhen<TenantAuthorizationMiddleware>(IsTenanted)
+            .UseWhen<TenantContextMiddleware>(IsTenanted)
+    )
     .ConfigureServices((context, services) =>
     {
         services.AddApplicationInsightsTelemetryWorkerService();
@@ -45,3 +44,9 @@ IHostBuilder builder = new HostBuilder()
 
 IHost host = builder.Build();
 host.Run();
+
+static bool IsTenanted(FunctionContext context)
+{
+    return context.FunctionDefinition.Name != TestController.FunctionName
+        && context.FunctionDefinition.InputBindings.Values.Any(binding => string.Equals(binding.Type, FunctionBindingTypes.HttpTrigger, StringComparison.OrdinalIgnoreCase));
+}
