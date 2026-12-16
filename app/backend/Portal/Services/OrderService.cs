@@ -12,13 +12,13 @@ public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
     private readonly IPatientService _patientService;
-    private readonly OrganizationContext _clinic;
+    private readonly OrganizationContext _organizationCtx;
 
-    public OrderService(IOrderRepository orderRepository, IPatientService patientService, OrganizationContext clinic)
+    public OrderService(IOrderRepository orderRepository, IPatientService patientService, OrganizationContext organizationCtx)
     {
         _orderRepository = orderRepository;
         _patientService = patientService;
-        _clinic = clinic;
+        _organizationCtx = organizationCtx;
     }
 
     public async Task<List<OrderResponse>> GetOrdersAsync(CancellationToken cancellationToken)
@@ -74,7 +74,7 @@ public class OrderService : IOrderService
             throw new ValidationException("Patient not found.");
         }
 
-        if (orderCreateRequest.ScanId is { } scanId && !ScanBlobName.BelongsTo(scanId, _clinic.Key))
+        if (orderCreateRequest.ScanId is { } scanId && !ScanBlobName.BelongsTo(scanId, _organizationCtx.Key))
         {
             throw new ValidationException("Invalid scan ID.");
         }

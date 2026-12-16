@@ -9,15 +9,19 @@ public static class ScanBlobName
         ".stl", ".obj",
     };
 
-    public static bool IsAllowedExtension(string extension) =>
-        extension.Length == 0 || AllowedExtensions.Contains(extension);
-
-    public static string Create(OrganizationKey clinic, string extension) =>
-        $"{Prefix(clinic)}{Guid.NewGuid():D}{extension.ToLowerInvariant()}";
-
-    public static bool BelongsTo(string name, OrganizationKey clinic)
+    public static bool IsAllowedExtension(string extension)
     {
-        string prefix = Prefix(clinic);
+        return extension.Length == 0 || AllowedExtensions.Contains(extension);
+    }
+
+    public static string Create(OrganizationKey organizationCtx, string extension)
+    {
+        return $"{Prefix(organizationCtx)}{Guid.NewGuid():D}{extension.ToLowerInvariant()}";
+    }
+
+    public static bool BelongsTo(string name, OrganizationKey organizationKey)
+    {
+        string prefix = Prefix(organizationKey);
         if (!name.StartsWith(prefix, StringComparison.Ordinal))
         {
             return false;
@@ -33,5 +37,5 @@ public static class ScanBlobName
             && extension == extension.ToLowerInvariant();
     }
 
-    private static string Prefix(OrganizationKey clinic) => $"{clinic.OrganizationProvider}/{clinic.OrganizationId}/";
+    private static string Prefix(OrganizationKey organizationKey) => $"{organizationKey.OrganizationProvider}/{organizationKey.OrganizationId}/";
 }

@@ -43,13 +43,13 @@ public class PatientModel
 
 public static class PatientModelExtensions
 {
-    public static PatientModel FromDomain(this Patient patient, OrganizationKey clinic)
+    public static PatientModel FromDomain(this Patient patient, OrganizationKey organizationKey)
     {
         return new PatientModel
         {
             Id = ObjectId.GenerateNewId(),
-            OrganizationProvider = clinic.OrganizationProvider,
-            OrganizationId = clinic.OrganizationId,
+            OrganizationProvider = organizationKey.OrganizationProvider,
+            OrganizationId = organizationKey.OrganizationId,
             PatientId = patient.Id,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,

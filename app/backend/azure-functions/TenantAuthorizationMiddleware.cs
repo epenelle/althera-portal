@@ -15,7 +15,7 @@ public sealed class TenantAuthorizationMiddleware(TenantAuthorizer tenantAuthori
     {
         var http = context.GetHttpContext()
             ?? throw new InvalidOperationException("The authorization middleware requires an HTTP invocation.");
-        // Prevent shared caches from retaining sensitive clinic responses.
+        // Prevent shared caches from retaining sensitive organization responses.
         http.Response.Headers.CacheControl = "private, no-store";
 
         var headers = http.Request.Headers.Authorization;

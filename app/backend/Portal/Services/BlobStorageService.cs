@@ -10,12 +10,12 @@ public class BlobStorageService : IBlobStorageService
 {
     private readonly AzureBlobStorageOptions _options;
 
-    private readonly OrganizationContext _clinic;
+    private readonly OrganizationContext _organizationCtx;
 
-    public BlobStorageService(IOptions<AzureBlobStorageOptions> options, OrganizationContext clinic)
+    public BlobStorageService(IOptions<AzureBlobStorageOptions> options, OrganizationContext organizationCtx)
     {
         _options = options.Value;
-        _clinic = clinic;
+        _organizationCtx = organizationCtx;
     }
 
     // TODO: we don't need an async method.
@@ -27,7 +27,7 @@ public class BlobStorageService : IBlobStorageService
             throw new ArgumentException("Unsupported scan file extension.", nameof(fileExtension));
         }
 
-        string blobName = ScanBlobName.Create(_clinic.Key, extension);
+        string blobName = ScanBlobName.Create(_organizationCtx.Key, extension);
 
         // TODO: Cache the client in the .ctor to avoid recreating the connection on every call, may impact performance.
         var blobServiceClient = new BlobServiceClient(_options.ConnectionString);

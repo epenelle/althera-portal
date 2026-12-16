@@ -3,7 +3,7 @@ using Portal.Tenancy;
 
 namespace Portal.Middlewares;
 
-public sealed class TenantContextInitializer(OrganizationContext clinicContext)
+public sealed class TenantContextInitializer(OrganizationContext organizationCtx)
 {
     public bool Initialize(ClerkSession session)
     {
@@ -13,7 +13,7 @@ public sealed class TenantContextInitializer(OrganizationContext clinicContext)
         }
 
         // Only clerk is supported right now.
-        clinicContext.Initialize(organizationId);
+        organizationCtx.Initialize(organizationId);
         return true;
     }
 }

@@ -8,14 +8,14 @@ namespace PortalTests;
 public class TenantContextInitializerTests
 {
     [Fact]
-    public void InitializesClinicContextFromSessionOrganization()
+    public void InitializeOrganizationContextFromSession()
     {
-        var clinicContext = new OrganizationContext();
-        var initializer = new TenantContextInitializer(clinicContext);
+        var organizationCtx = new OrganizationContext();
+        var initializer = new TenantContextInitializer(organizationCtx);
 
         Assert.True(initializer.Initialize(new ClerkSession("org_valid123")));
 
-        Assert.Equal(new OrganizationKey("clerk", "org_valid123"), clinicContext.Key);
+        Assert.Equal(new OrganizationKey("clerk", "org_valid123"), organizationCtx.Key);
     }
 
     [Fact]

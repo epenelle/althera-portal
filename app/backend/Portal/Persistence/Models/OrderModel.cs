@@ -56,13 +56,13 @@ public class OrderModel
 
 public static class OrderModelExtensions
 {
-    public static OrderModel FromDomain(this Order order, OrganizationKey clinic, int orderNumber)
+    public static OrderModel FromDomain(this Order order, OrganizationKey organizationKey, int orderNumber)
     {
         return new OrderModel
         {
             Id = ObjectId.GenerateNewId(),
-            OrganizationProvider = clinic.OrganizationProvider,
-            OrganizationId = clinic.OrganizationId,
+            OrganizationProvider = organizationKey.OrganizationProvider,
+            OrganizationId = organizationKey.OrganizationId,
             OrderId = order.Id,
             OrderNumber = orderNumber,
             PatientId = order.PatientId,
