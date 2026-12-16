@@ -19,6 +19,11 @@ public static class ScanBlobName
         return $"{Prefix(organizationCtx)}{Guid.NewGuid():D}{extension.ToLowerInvariant()}";
     }
 
+    /// <summary>
+    /// Checks that a scan blob name starts with the organization's prefix and ends with a
+    /// lowercase, hyphenated GUID and an optional file extension.
+    /// This checks the name only; it does not verify that the blob exists in storage.
+    /// </summary>
     public static bool BelongsTo(string name, OrganizationKey organizationKey)
     {
         string prefix = Prefix(organizationKey);
