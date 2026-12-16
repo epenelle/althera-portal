@@ -28,7 +28,7 @@ export default function Patients() {
             })
             .catch(err => {
                 if (!controller.signal.aborted) {
-                    setError(err instanceof Error ? err.message : 'Failed to load patients');
+                    setError('Failed to load patients');
                     setIsLoading(false);
                 }
             });
@@ -52,17 +52,15 @@ export default function Patients() {
                     }} />
                 </div>
                 {isLoading && (
-                    <div className="space-y-3 rounded-md border p-4" role="status" aria-label="Chargement des patients">
+                    <div className="space-y-3 rounded-md border p-4" role="status" aria-label="Loading patients">
                         <Skeleton className="h-8 w-full" />
-                        {Array.from({ length: 5 }, (_, index) => (
-                            <Skeleton key={index} className="h-10 w-full" />
-                        ))}
-                        <span className="sr-only">Chargement des patients...</span>
+                        <Skeleton  className="aspect-video w-full" />
+                        <span className="sr-only">Loading patients...</span>
                     </div>
                 )}
                 {error && (
                     <Alert variant="destructive" className="my-4">
-                        <AlertTitle>Erreur de chargement</AlertTitle>
+                        <AlertTitle>Loading error</AlertTitle>
                         <AlertDescription>{error}</AlertDescription>
                     </Alert>
                 )}
