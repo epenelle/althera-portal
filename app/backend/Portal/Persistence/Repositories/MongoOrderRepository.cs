@@ -13,13 +13,13 @@ public class MongoOrderRepository : IOrderRepository
     private readonly IMongoClient _client;
     private readonly IMongoCollection<OrderModel> _orders;
     private readonly IMongoCollection<BsonDocument> _counters;
-    private readonly ClinicContext _clinic;
+    private readonly OrganizationContext _organizationCtx;
 
-    public MongoOrderRepository(IMongoClient client, IOptions<MongoDBOptions> options, ClinicContext clinic)
+    public MongoOrderRepository(IMongoClient client, IOptions<MongoDBOptions> options, OrganizationContext organizationCtx)
     {
         MongoDBOptions mongoDBOptions = options.Value;
         _client = client;
-        _clinic = clinic;
+        _organizationCtx = organizationCtx;
         IMongoDatabase database = _client.GetDatabase(mongoDBOptions.DatabaseName);
         _orders = database.GetCollection<OrderModel>(mongoDBOptions.OrdersCollection);
         _counters = database.GetCollection<BsonDocument>(mongoDBOptions.CountersCollection);
@@ -27,9 +27,9 @@ public class MongoOrderRepository : IOrderRepository
 
     public async Task<OrderModel> CreateAsync(Order order, CancellationToken cancellationToken)
     {
-        ClinicKey clinic = _clinic.Key;
+        OrganizationKey org = _organizationCtx.Key;
         var counterFilter = Builders<BsonDocument>.Filter.Eq(
-            "_id", $"orders:{clinic.OrganizationProvider}:{clinic.OrganizationId}");
+            "_id", $"orders:{org.OrganizationProvider}:{org.OrganizationId}");
 
         // Initialize outside the transaction so concurrent first orders can share the same counter.
         try
@@ -59,7 +59,7 @@ public class MongoOrderRepository : IOrderRepository
             BsonDocument counter = await _counters.FindOneAndUpdateAsync(sess, counterFilter, update, options, ct);
             int orderNumber = counter["seq"].AsInt32;
 
-            OrderModel orderModel = order.FromDomain(clinic, orderNumber);
+            OrderModel orderModel = order.FromDomain(org, orderNumber);
             await _orders.InsertOneAsync(sess, orderModel, options: null, ct);
 
             return orderModel;
@@ -68,7 +68,7 @@ public class MongoOrderRepository : IOrderRepository
 
     public Task<List<OrderModel>> GetAllAsync(CancellationToken cancellationToken)
     {
-        var (provider, organizationId) = _clinic.Key;
+        var (provider, organizationId) = _organizationCtx.Key;
         return _orders
             .Find(order => order.OrganizationProvider == provider && order.OrganizationId == organizationId,
                 new FindOptions { Collation = Collation.Simple })

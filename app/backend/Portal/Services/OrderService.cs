@@ -12,9 +12,9 @@ public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
     private readonly IPatientService _patientService;
-    private readonly ClinicContext _clinic;
+    private readonly OrganizationContext _clinic;
 
-    public OrderService(IOrderRepository orderRepository, IPatientService patientService, ClinicContext clinic)
+    public OrderService(IOrderRepository orderRepository, IPatientService patientService, OrganizationContext clinic)
     {
         _orderRepository = orderRepository;
         _patientService = patientService;

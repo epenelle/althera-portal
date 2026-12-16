@@ -12,10 +12,10 @@ public static class ScanBlobName
     public static bool IsAllowedExtension(string extension) =>
         extension.Length == 0 || AllowedExtensions.Contains(extension);
 
-    public static string Create(ClinicKey clinic, string extension) =>
+    public static string Create(OrganizationKey clinic, string extension) =>
         $"{Prefix(clinic)}{Guid.NewGuid():D}{extension.ToLowerInvariant()}";
 
-    public static bool BelongsTo(string name, ClinicKey clinic)
+    public static bool BelongsTo(string name, OrganizationKey clinic)
     {
         string prefix = Prefix(clinic);
         if (!name.StartsWith(prefix, StringComparison.Ordinal))
@@ -33,5 +33,5 @@ public static class ScanBlobName
             && extension == extension.ToLowerInvariant();
     }
 
-    private static string Prefix(ClinicKey clinic) => $"{clinic.OrganizationProvider}/{clinic.OrganizationId}/";
+    private static string Prefix(OrganizationKey clinic) => $"{clinic.OrganizationProvider}/{clinic.OrganizationId}/";
 }

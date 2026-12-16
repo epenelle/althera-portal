@@ -43,7 +43,7 @@ public class PatientModel
 
 public static class PatientModelExtensions
 {
-    public static PatientModel FromDomain(this Patient patient, ClinicKey clinic)
+    public static PatientModel FromDomain(this Patient patient, OrganizationKey clinic)
     {
         return new PatientModel
         {

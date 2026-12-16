@@ -56,7 +56,7 @@ public class OrderModel
 
 public static class OrderModelExtensions
 {
-    public static OrderModel FromDomain(this Order order, ClinicKey clinic, int orderNumber)
+    public static OrderModel FromDomain(this Order order, OrganizationKey clinic, int orderNumber)
     {
         return new OrderModel
         {

@@ -10,9 +10,9 @@ public class BlobStorageService : IBlobStorageService
 {
     private readonly AzureBlobStorageOptions _options;
 
-    private readonly ClinicContext _clinic;
+    private readonly OrganizationContext _clinic;
 
-    public BlobStorageService(IOptions<AzureBlobStorageOptions> options, ClinicContext clinic)
+    public BlobStorageService(IOptions<AzureBlobStorageOptions> options, OrganizationContext clinic)
     {
         _options = options.Value;
         _clinic = clinic;

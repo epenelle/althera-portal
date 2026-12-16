@@ -10,9 +10,9 @@ namespace Portal.Repositories;
 public class MongoPatientRepository : IPatientRepository
 {
     private readonly IMongoCollection<PatientModel> _patients;
-    private readonly ClinicContext _clinic;
+    private readonly OrganizationContext _clinic;
     
-    public MongoPatientRepository(IMongoClient client, IOptions<MongoDBOptions> options, ClinicContext clinic)
+    public MongoPatientRepository(IMongoClient client, IOptions<MongoDBOptions> options, OrganizationContext clinic)
     {
         MongoDBOptions mongoDBOptions = options.Value;
         _clinic = clinic;

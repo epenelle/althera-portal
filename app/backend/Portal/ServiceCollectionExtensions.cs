@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
         IConfiguration? configuration = null)
     {
         services.AddHttpClient();
-        services.AddScoped<ClinicContext>();
+        services.AddScoped<OrganizationContext>();
         services.AddScoped<TenantContextInitializer>();
         services.AddSingleton<TenantAuthorizer>();
         services.AddOptions<LocalAuthBypassOptions>()

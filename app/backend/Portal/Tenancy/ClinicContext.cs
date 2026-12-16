@@ -1,13 +1,13 @@
 namespace Portal.Tenancy;
 
-public sealed record ClinicKey(string OrganizationProvider, string OrganizationId);
+public sealed record OrganizationKey(string OrganizationProvider, string OrganizationId);
 
 // One instance per function invocation.
-public sealed class ClinicContext
+public sealed class OrganizationContext
 {
-    private ClinicKey? _key;
+    private OrganizationKey? _key;
 
-    public ClinicKey Key => _key ?? throw new InvalidOperationException("Clinic context has not been initialized.");
+    public OrganizationKey Key => _key ?? throw new InvalidOperationException("Organization context has not been initialized.");
 
     public void Initialize(string organizationId)
     {
@@ -18,10 +18,10 @@ public sealed class ClinicContext
 
         if (_key is not null)
         {
-            throw new InvalidOperationException("The clinic context has already been initialized.");
+            throw new InvalidOperationException("The organization context has already been initialized.");
         }
 
         // Only clerk is supported right now.
-        _key = new ClinicKey("clerk", organizationId);
+        _key = new OrganizationKey("clerk", organizationId);
     }
 }
