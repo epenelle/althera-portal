@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
-import type { Patient } from '@/lib/api/patientClient';
+import type { Patient } from '@/lib/api/patientActions';
 
 export default function Orders() {
     const api = useClinicApi();

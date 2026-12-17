@@ -7,7 +7,7 @@ import { DataTable } from './data-table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Patient } from '@/lib/api/patientClient';
+import type { Patient } from '@/lib/api/patientActions';
 
 export default function Patients() {
     const api = useClinicApi();

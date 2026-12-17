@@ -2,9 +2,7 @@
 
 import { useAuth } from '@clerk/nextjs';
 import { useMemo } from 'react';
-import { createPatient, getPatient, getPatients } from '@/lib/api/patientActions';
-import { createOrder, getOrders } from '@/lib/api/orderActions';
-import { fileClient } from '@/lib/api/fileClient';
+import { createClinicApi } from '@/lib/api/clinicClient';
 
 export function useClinicApi() {
     const { getToken, orgId } = useAuth();
@@ -17,19 +15,6 @@ export function useClinicApi() {
             return token;
         };
 
-        return {
-            patients: {
-                getPatients: (signal?: AbortSignal) => getPatients(getClinicToken, signal),
-                getPatient: (id: string, signal?: AbortSignal) => getPatient(getClinicToken, id, signal),
-                createPatient: (input: Parameters<typeof createPatient>[1], signal?: AbortSignal) => createPatient(getClinicToken, input, signal),
-            },
-            orders: {
-                getOrders: (signal?: AbortSignal) => getOrders(getClinicToken, signal),
-                createOrder: (input: Parameters<typeof createOrder>[1], signal?: AbortSignal) => createOrder(getClinicToken, input, signal),
-            },
-            files: {
-                uploadScan: (file: File, signal?: AbortSignal) => fileClient.uploadScan(getClinicToken, file, signal),
-            },
-        };
+        return createClinicApi(getClinicToken);
     }, [getToken, orgId]);
 }
