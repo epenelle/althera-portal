@@ -6,6 +6,8 @@ public class ClerkOptions
 {
     public const string SectionName = "Clerk";
     public string JwksUrl { get; set; } = string.Empty;
+    public string Issuer { get; set; } = string.Empty;
+    public string[] AuthorizedParties { get; set; } = [];
 }
 
 public static class ClerkOptionsExtensions

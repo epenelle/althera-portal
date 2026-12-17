@@ -78,6 +78,10 @@ public class OrdersController
             
             return new CreatedResult($"/api/orders/{createdOrder.Id}", createdOrder);
         }
+        catch (ValidationException ex)
+        {
+            return new BadRequestObjectResult(ex.Message);
+        }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             return new StatusCodeResult(StatusCodes.Status499ClientClosedRequest);

@@ -2,6 +2,7 @@ using Azure.Storage.Blobs;
 using Azure.Storage.Sas;
 using Microsoft.Extensions.Options;
 using Portal.Options;
+using Portal.Tenancy;
 
 namespace Portal.Services;
 
@@ -9,23 +10,24 @@ public class BlobStorageService : IBlobStorageService
 {
     private readonly AzureBlobStorageOptions _options;
 
-    private static readonly HashSet<string> AllowedExtensions =
-        new(StringComparer.OrdinalIgnoreCase) { ".stl", ".obj" };
+    private readonly OrganizationContext _organizationCtx;
 
-    public BlobStorageService(IOptions<AzureBlobStorageOptions> options)
+    public BlobStorageService(IOptions<AzureBlobStorageOptions> options, OrganizationContext organizationCtx)
     {
         _options = options.Value;
+        _organizationCtx = organizationCtx;
     }
 
     // TODO: we don't need an async method.
     public Task<BlobUploadSasResult> GetUploadSasUrlAsync(string? fileExtension)
     {
-        // TODO: do not accept empty, null or unsupported file extensions
-        string ext = string.IsNullOrWhiteSpace(fileExtension) || !AllowedExtensions.Contains(fileExtension)
-            ? string.Empty
-            : fileExtension.ToLowerInvariant();
+        string extension = fileExtension ?? string.Empty;
+        if (!ScanBlobName.IsAllowedExtension(extension))
+        {
+            throw new ArgumentException("Unsupported scan file extension.", nameof(fileExtension));
+        }
 
-        string blobName = $"{Guid.NewGuid()}{ext}";
+        string blobName = ScanBlobName.Create(_organizationCtx.Key, extension);
 
         // TODO: Cache the client in the .ctor to avoid recreating the connection on every call, may impact performance.
         var blobServiceClient = new BlobServiceClient(_options.ConnectionString);
@@ -36,12 +38,9 @@ public class BlobStorageService : IBlobStorageService
             BlobSasPermissions.Write | BlobSasPermissions.Create,
             DateTimeOffset.UtcNow.AddMinutes(15));
         
-        // TODO: Use a typed url
-        string blobUrl = $"https://{blobServiceClient.AccountName}.blob.core.windows.net/{_options.ContainerName}/{blobName}";
-
         return Task.FromResult(new BlobUploadSasResult(
             UploadUrl: sasUri.ToString(),
-            BlobUrl: blobUrl,
+            BlobUrl: blobClient.Uri.AbsoluteUri,
             BlobName: blobName));
     }
 }

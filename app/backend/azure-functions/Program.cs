@@ -1,26 +1,39 @@
+using Portal.Services;
+using MongoDB.Driver;
+using Microsoft.Extensions.Options;
+using Portal.Options;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Configuration;
+using Portal;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Portal;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using azure_functions;
 
 IHostBuilder builder = new HostBuilder()
-    .ConfigureFunctionsWebApplication()
+    .ConfigureFunctionsWebApplication(worker => 
+        worker
+            .UseWhen<TenantAuthorizationMiddleware>(IsTenanted)
+            .UseWhen<TenantContextMiddleware>(IsTenanted)
+    )
     .ConfigureServices((context, services) =>
     {
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
         services.AddPortal(context.HostingEnvironment, context.Configuration);
+        services.AddSingleton<IMongoClient>(provider =>
+            new MongoClient(provider.GetRequiredService<IOptions<MongoDBOptions>>().Value.ConnectionString));
+        services.AddSingleton<IClerkTokenValidator>(provider =>
+            provider.GetRequiredService<ClerkTokenValidator>());
         services.Configure<JsonOptions>(options =>
         {
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
         });
-    });
-    builder.ConfigureAppConfiguration((context, config) =>
+    })
+    .ConfigureAppConfiguration((context, config) =>
     {
         config.AddEnvironmentVariables();
         config.AddJsonFile("local.settings.json", optional: true, reloadOnChange: true);
@@ -28,3 +41,9 @@ IHostBuilder builder = new HostBuilder()
 
 IHost host = builder.Build();
 host.Run();
+
+static bool IsTenanted(FunctionContext context)
+{
+    return context.FunctionDefinition.Name != TestController.FunctionName
+        && context.FunctionDefinition.InputBindings.Values.Any(binding => string.Equals(binding.Type, FunctionBindingTypes.HttpTrigger, StringComparison.OrdinalIgnoreCase));
+}

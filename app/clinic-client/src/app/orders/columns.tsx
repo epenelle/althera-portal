@@ -11,8 +11,8 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import type { Order } from '@/lib/api/orderClient';
-import { OrderStatus } from '@/lib/api/orderClient';
+import type { Order } from '@/lib/api/orderActions';
+import { OrderStatus } from '@/lib/api/orderActions';
 
 export type { Order };
 
