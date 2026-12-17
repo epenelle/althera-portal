@@ -1,4 +1,4 @@
-import { API_BASE_URL } from './config';
+import { API_BASE_URL, clinicFetch, type ClinicTokenProvider } from './config';
 
 interface UploadResponse {
     blobName: string;
@@ -6,12 +6,12 @@ interface UploadResponse {
 }
 
 export const fileClient = {
-    async uploadScan(file: File, token?: string | null): Promise<UploadResponse> {
+    async uploadScan(getToken: ClinicTokenProvider, file: File, signal?: AbortSignal): Promise<UploadResponse> {
         const ext = file.name.includes('.') ? '.' + file.name.split('.').pop()!.toLowerCase() : '';
 
-        const sasResponse = await fetch(`${API_BASE_URL}/storage/upload-url?extension=${encodeURIComponent(ext)}`, {
+        const sasResponse = await clinicFetch(getToken, `${API_BASE_URL}/storage/upload-url?extension=${encodeURIComponent(ext)}`, {
             method: 'GET',
-            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            signal,
         });
 
         if (!sasResponse.ok) {
@@ -27,6 +27,7 @@ export const fileClient = {
                 'Content-Type': file.type || 'application/octet-stream',
             },
             body: file,
+            signal,
         });
 
         if (!uploadResponse.ok) {

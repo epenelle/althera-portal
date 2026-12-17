@@ -1,4 +1,4 @@
-import { API_BASE_URL, clinicHeaders } from './config';
+import { API_BASE_URL, clinicFetch, type ClinicTokenProvider } from './config';
 
 export enum OrderStatus {
     InProgress = 'in_progress',
@@ -15,10 +15,9 @@ export interface Order {
     status: OrderStatus;
 }
 
-export async function getOrders(token: string, signal?: AbortSignal): Promise<Order[]> {
-    const response = await fetch(`${API_BASE_URL}/orders`, {
+export async function getOrders(getToken: ClinicTokenProvider, signal?: AbortSignal): Promise<Order[]> {
+    const response = await clinicFetch(getToken, `${API_BASE_URL}/orders`, {
         method: 'GET',
-        headers: clinicHeaders(token),
         signal,
     });
 
@@ -47,11 +46,11 @@ export interface CreateOrderRequest {
     scanId?: string;
 }
 
-export async function createOrder(order: CreateOrderRequest, token: string): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/orders`, {
+export async function createOrder(getToken: ClinicTokenProvider, order: CreateOrderRequest, signal?: AbortSignal): Promise<void> {
+    const response = await clinicFetch(getToken, `${API_BASE_URL}/orders`, {
         method: 'POST',
-        headers: clinicHeaders(token),
         body: JSON.stringify(order),
+        signal,
     });
 
     if (!response.ok) {

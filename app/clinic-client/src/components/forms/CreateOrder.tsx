@@ -17,10 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ReactElement, useEffect, useState } from 'react';
-import { useClinicToken } from '@/hooks/use-clinic-token';
-import { Patient } from '@/lib/api/patientClient';
-import { orderClient } from '@/lib/api/orderClient';
-import { fileClient } from '@/lib/api/fileClient';
+import { useClinicApi } from '@/hooks/use-clinic-api';
+import { Patient } from '@/lib/api/patientActions';
 
 const FormSchema = z
     .object({
@@ -129,21 +127,21 @@ export default function CreateOrderForm({ patients, sheetTrigger }: CreateOrderF
     const [patientPopoverOpen, setPatientPopoverOpen] = useState(false)
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
-    const getClinicToken = useClinicToken();
+    const api = useClinicApi();
     const form = useForm<FormData>({
         resolver: zodResolver(FormSchema),
     });
 
     async function onSubmit(data: FormData) {
         try {
-            await orderClient.createOrder({
+            await api.orders.createOrder({
                 patientId: data.patient,
                 limb: data.membre,
                 side: data.side,
                 orthoseModelId: data.orthosisModel,
                 measurements: Object.fromEntries(data.measurements.map(({ key, value }) => [key, value])),
                 scanId: data.scanFile?.blobName,
-            }, await getClinicToken());
+            });
             alert('Commande créée avec succès');
             setIsSubmitted(true);
         } catch {
@@ -157,8 +155,7 @@ export default function CreateOrderForm({ patients, sheetTrigger }: CreateOrderF
 
         try {
             setIsUploading(true);
-            const token = await getClinicToken();
-            const result = await fileClient.uploadScan(file, token);
+            const result = await api.files.uploadScan(file);
             form.setValue('scanFile', {
                 blobName: result.blobName,
                 fileName: result.fileName,

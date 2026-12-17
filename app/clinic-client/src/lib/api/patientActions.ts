@@ -1,4 +1,4 @@
-import { API_BASE_URL, clinicHeaders } from './config';
+import { API_BASE_URL, clinicFetch, type ClinicTokenProvider } from './config';
 
 export interface Patient {
     id: string;
@@ -16,10 +16,9 @@ export interface CreatePatientRequest {
     phone?: string;
 }
 
-export async function getPatients(token: string, signal?: AbortSignal): Promise<Patient[]> {
-    const response = await fetch(`${API_BASE_URL}/patients`, {
+export async function getPatients(getToken: ClinicTokenProvider, signal?: AbortSignal): Promise<Patient[]> {
+    const response = await clinicFetch(getToken, `${API_BASE_URL}/patients`, {
         method: 'GET',
-        headers: clinicHeaders(token),
         signal,
     });
 
@@ -30,10 +29,10 @@ export async function getPatients(token: string, signal?: AbortSignal): Promise<
     return response.json();
 }
 
-export async function getPatient(id: string, token: string): Promise<Patient> {
-    const response = await fetch(`${API_BASE_URL}/patients/${encodeURIComponent(id)}`, {
+export async function getPatient(getToken: ClinicTokenProvider, id: string, signal?: AbortSignal): Promise<Patient> {
+    const response = await clinicFetch(getToken, `${API_BASE_URL}/patients/${encodeURIComponent(id)}`, {
         method: 'GET',
-        headers: clinicHeaders(token),
+        signal,
     });
 
     if (!response.ok) {
@@ -43,11 +42,11 @@ export async function getPatient(id: string, token: string): Promise<Patient> {
     return response.json();
 }
 
-export async function createPatient(createPatientRequest: CreatePatientRequest, token: string): Promise<Patient> {
-    const response = await fetch(`${API_BASE_URL}/patients`, {
+export async function createPatient(getToken: ClinicTokenProvider, createPatientRequest: CreatePatientRequest, signal?: AbortSignal): Promise<Patient> {
+    const response = await clinicFetch(getToken, `${API_BASE_URL}/patients`, {
         method: 'POST',
-        headers: clinicHeaders(token),
         body: JSON.stringify(createPatientRequest),
+        signal,
     });
 
     if (!response.ok) {

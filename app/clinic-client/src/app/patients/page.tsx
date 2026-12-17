@@ -1,7 +1,6 @@
 'use client';
 
-import { useClinicToken } from '@/hooks/use-clinic-token';
-import { patientClient } from '@/lib/api/patientClient';
+import { useClinicApi } from '@/hooks/use-clinic-api';
 import { columns } from './columns';
 import { CreatePatientForm } from './create-patient';
 import { DataTable } from './data-table';
@@ -11,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Patient } from '@/lib/api/patientClient';
 
 export default function Patients() {
-    const getClinicToken = useClinicToken();
+    const api = useClinicApi();
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -21,11 +20,7 @@ export default function Patients() {
         activeRequest.current?.abort();
         const controller = new AbortController();
         activeRequest.current = controller;
-        getClinicToken()
-            .then(token => {
-                controller.signal.throwIfAborted();
-                return patientClient.getPatients(token, controller.signal);
-            })
+        api.patients.getPatients(controller.signal)
             .then(data => {
                 if (controller.signal.aborted) return;
                 setPatients(data);
@@ -37,7 +32,7 @@ export default function Patients() {
                 setError(err.message);
                 setIsLoading(false);
             });
-    }, [getClinicToken]);
+    }, [api]);
 
     useEffect(() => {
         refreshPatients();

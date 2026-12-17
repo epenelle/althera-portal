@@ -1,19 +1,17 @@
 'use client';
 
-import { useClinicToken } from '@/hooks/use-clinic-token';
+import { useClinicApi } from '@/hooks/use-clinic-api';
 import { Order, columns } from './columns';
 import CreateOrderForm from '../../components/forms/CreateOrder';
 import { DataTable } from './data-table';
 import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { orderClient } from '@/lib/api/orderClient';
-import { patientClient } from '@/lib/api/patientClient';
 import { useEffect, useState } from 'react';
 import type { Patient } from '@/lib/api/patientClient';
 
 export default function Orders() {
-    const getClinicToken = useClinicToken();
+    const api = useClinicApi();
     const [orders, setOrders] = useState<Order[]>([]);
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -23,11 +21,9 @@ export default function Orders() {
 
         const loadData = async () => {
             try {
-                const token = await getClinicToken();
-                controller.signal.throwIfAborted();
                 const [loadedOrders, loadedPatients] = await Promise.all([
-                    orderClient.getOrders(token, controller.signal),
-                    patientClient.getPatients(token, controller.signal),
+                    api.orders.getOrders(controller.signal),
+                    api.patients.getPatients(controller.signal),
                 ]);
 
                 if (controller.signal.aborted) return;
@@ -45,7 +41,7 @@ export default function Orders() {
         loadData();
 
         return () => { controller.abort(); };
-    }, [getClinicToken]);
+    }, [api]);
 
     return (
         <div>

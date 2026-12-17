@@ -4,23 +4,18 @@ import CreateOrderForm from '@/components/forms/CreateOrder';
 import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useClinicToken } from '@/hooks/use-clinic-token';
-import { patientClient } from '@/lib/api/patientClient';
+import { useClinicApi } from '@/hooks/use-clinic-api';
 import { useEffect, useState } from 'react';
-import type { Patient } from '@/lib/api/patientClient';
+import type { Patient } from '@/lib/api/patientActions';
 
 export default function Home() {
-    const getClinicToken = useClinicToken();
+    const api = useClinicApi();
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const controller = new AbortController();
-        getClinicToken()
-            .then(token => {
-                controller.signal.throwIfAborted();
-                return patientClient.getPatients(token, controller.signal);
-            })
+        api.patients.getPatients(controller.signal)
             .then(data => {
                 if (controller.signal.aborted) return;
                 setPatients(data);
@@ -32,7 +27,7 @@ export default function Home() {
                 setIsLoading(false);
             });
         return () => controller.abort();
-    }, [getClinicToken]);
+    }, [api]);
 
     return (
         <div>
