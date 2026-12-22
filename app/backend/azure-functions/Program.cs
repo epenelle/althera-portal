@@ -1,7 +1,4 @@
 using Portal.Services;
-using MongoDB.Driver;
-using Microsoft.Extensions.Options;
-using Portal.Options;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Configuration;
@@ -23,8 +20,6 @@ IHostBuilder builder = new HostBuilder()
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
         services.AddPortal(context.HostingEnvironment, context.Configuration);
-        services.AddSingleton<IMongoClient>(provider =>
-            new MongoClient(provider.GetRequiredService<IOptions<MongoDBOptions>>().Value.ConnectionString));
         services.AddSingleton<IClerkTokenValidator>(provider =>
             provider.GetRequiredService<ClerkTokenValidator>());
         services.Configure<JsonOptions>(options =>

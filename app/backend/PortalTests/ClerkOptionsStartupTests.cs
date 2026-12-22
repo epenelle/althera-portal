@@ -83,6 +83,8 @@ public class ClerkOptionsStartupTests
             .ConfigureServices((context, services) =>
             {
                 services.AddPortal(context.HostingEnvironment, context.Configuration);
+                // This startup test exercises configuration validation, not token validation.
+                services.AddSingleton<IClerkTokenValidator, StubClerkTokenValidator>();
                 if (registerLocalBypassValidator)
                 {
                     services.AddSingleton<IUploadTokenValidator, LocalAuthBypassTokenValidator>();
@@ -99,6 +101,14 @@ public class ClerkOptionsStartupTests
         }
 
         return builder.Build();
+    }
+
+    private sealed class StubClerkTokenValidator : IClerkTokenValidator
+    {
+        public Task<ClerkSession?> ValidateAsync(string token, CancellationToken cancellationToken)
+        {
+            return Task.FromResult<ClerkSession?>(null);
+        }
     }
 
 }

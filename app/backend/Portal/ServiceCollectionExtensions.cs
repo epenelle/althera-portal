@@ -1,11 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Portal.Options;
 using Portal.Repositories;
 using Portal.Services;
 using Portal.Tenancy;
 using Portal.Middlewares;
+using MongoDB.Driver;
 
 namespace Portal;
 
@@ -40,6 +42,8 @@ public static class ServiceCollectionExtensions
         }
         services.AddHostedService<UploadTokenValidatorRegistrationGuard>();
         services.AddOptions<MongoDBOptions>().BindConfiguration("MongoDB");
+        services.AddSingleton<IMongoClient>(provider =>
+            new MongoClient(provider.GetRequiredService<IOptions<MongoDBOptions>>().Value.ConnectionString));
         services.AddOptions<AzureBlobStorageOptions>().BindConfiguration("BlobStorage");
         services.AddScoped<IPatientRepository, MongoPatientRepository>();
         services.AddScoped<IPatientService, PatientService>();
