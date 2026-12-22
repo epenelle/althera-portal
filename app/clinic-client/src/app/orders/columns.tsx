@@ -2,7 +2,7 @@
 import { FaSort } from "react-icons/fa";
 import { format } from 'date-fns';
 
-import { ColumnDef } from "@tanstack/react-table"
+import type { DataTableColumn } from "@/components/data-table"
 import { MdOutlineMoreHoriz } from "react-icons/md";
 import {
     DropdownMenu,
@@ -22,7 +22,7 @@ const statusLabels: Record<OrderStatus, string> = {
     [OrderStatus.Cancelled]: 'Annulé',
 };
 
-export const columns: ColumnDef<Order>[] = [
+export const columns: DataTableColumn<Order>[] = [
   {
     accessorKey: "number",
     header: ({ column }) => {

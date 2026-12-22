@@ -3,7 +3,7 @@
 import { useClinicApi } from '@/hooks/use-clinic-api';
 import { columns } from './columns';
 import { CreatePatientForm } from './create-patient';
-import { DataTable } from './data-table';
+import { DataTable } from '@/components/data-table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCallback, useEffect, useRef, useState } from 'react';
