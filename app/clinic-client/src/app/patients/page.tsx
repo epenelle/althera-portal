@@ -1,28 +1,53 @@
 'use client';
 
-import { patientClient } from '@/lib/api/patientClient';
+import { useClinicApi } from '@/hooks/use-clinic-api';
 import { columns } from './columns';
 import { CreatePatientForm } from './create-patient';
 import { DataTable } from './data-table';
-import { useEffect, useState } from 'react';
-import type { Patient } from '@/lib/api/patientClient';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Patient } from '@/lib/api/patientActions';
 
 export default function Patients() {
+    const api = useClinicApi();
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const activeRequest = useRef<AbortController | null>(null);
 
-    useEffect(() => {
-        patientClient.getPatients()
+    const refreshPatients = useCallback(() => {
+        activeRequest.current?.abort();
+        const controller = new AbortController();
+        activeRequest.current = controller;
+        api.patients.getPatients(controller.signal)
             .then(data => {
+                if (controller.signal.aborted) return;
                 setPatients(data);
+                setError(null);
                 setIsLoading(false);
             })
             .catch(err => {
+                if (controller.signal.aborted) return;
                 setError(err.message);
                 setIsLoading(false);
             });
-    }, []);
+    }, [api]);
+
+    useEffect(() => {
+        refreshPatients();
+        return () => {
+            activeRequest.current?.abort();
+            activeRequest.current = null;
+        };
+    }, [refreshPatients]);
+
+    function handlePatientCreated() {
+        // A save may finish after the patient page unmounts during a clinic switch.
+        if (activeRequest.current) {
+            refreshPatients();
+        }
+    }
 
     return (
         <div>
@@ -31,10 +56,21 @@ export default function Patients() {
             </header>
             <div className="mx-auto w-4/5 py-2">
                 <div className="flex flex-row-reverse">
-                    <CreatePatientForm />
+                    <CreatePatientForm onCreated={handlePatientCreated} />
                 </div>
-                {isLoading && <div className="text-center p-4">Loading patients...</div>}
-                {error && <div className="text-center p-4 text-red-600">Error: {error}</div>}
+                {isLoading && (
+                    <div className="space-y-3 rounded-md border p-4" role="status" aria-label="Loading patients">
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton  className="aspect-video w-full" />
+                        <span className="sr-only">Loading patients...</span>
+                    </div>
+                )}
+                {error && (
+                    <Alert variant="destructive" className="my-4">
+                        <AlertTitle>Loading error</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
                 {!isLoading && !error && <DataTable columns={columns} data={patients} />}
             </div>
         </div>

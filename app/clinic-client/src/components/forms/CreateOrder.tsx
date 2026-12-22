@@ -17,9 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ReactElement, useEffect, useState } from 'react';
-import { useAuth } from '@clerk/nextjs';
-import { Patient } from '@/lib/api/patientClient';
-import { fileClient } from '@/lib/api/fileClient';
+import { useClinicApi } from '@/hooks/use-clinic-api';
+import { Patient } from '@/lib/api/patientActions';
 
 const FormSchema = z
     .object({
@@ -32,7 +31,7 @@ const FormSchema = z
         side: z.string().optional(),
         orthosisModel: z.string().nonempty(),
         scanFile: z.object({
-            blobUrl: z.string().optional(),
+            blobName: z.string().optional(),
             fileName: z.string().optional()
         }).optional(),
         measurements: z.array(z.object({ key: z.string().nonempty(), value: z.string().nonempty() })),
@@ -128,40 +127,37 @@ export default function CreateOrderForm({ patients, sheetTrigger }: CreateOrderF
     const [patientPopoverOpen, setPatientPopoverOpen] = useState(false)
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
-    const { getToken } = useAuth();
+    const api = useClinicApi();
     const form = useForm<FormData>({
         resolver: zodResolver(FormSchema),
     });
 
     async function onSubmit(data: FormData) {
-        const response = await fetch('https://hook.us1.make.com/v8mvhx1q1qor8tvu81j3yu79ictq20bi', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data),
-        });
-        if (response.status === 200) {
+        try {
+            await api.orders.createOrder({
+                patientId: data.patient,
+                limb: data.membre,
+                side: data.side,
+                orthoseModelId: data.orthosisModel,
+                measurements: Object.fromEntries(data.measurements.map(({ key, value }) => [key, value])),
+                scanId: data.scanFile?.blobName,
+            });
             alert('Commande créée avec succès');
             setIsSubmitted(true);
-        } else {
+        } catch {
             alert('Erreur lors de la création de la commande');
         }
     }
-    
+
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
         try {
             setIsUploading(true);
-            const token = await getToken();
-            if (!token) {
-                throw new Error('Not authenticated');
-            }
-            const result = await fileClient.uploadScan(file, token);
+            const result = await api.files.uploadScan(file);
             form.setValue('scanFile', {
-                blobUrl: result.blobUrl,
+                blobName: result.blobName,
                 fileName: result.fileName,
             });
         } catch (error) {

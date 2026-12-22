@@ -14,6 +14,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { OrganizationSwitcher, UserButton  } from '@clerk/nextjs';
 
+const localAuthBypass = process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_LOCAL_AUTH_BYPASS === 'true';
+
 export function AppSidebar() {
     return (
         <Sidebar >
@@ -48,8 +51,12 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="mt-auto">
-                    <UserButton showName appearance={{variables: {colorForeground: 'hsl(var(--primary-foreground))' }}} />
-                    <OrganizationSwitcher appearance={{variables: {colorNeutral: 'hsl(var(--primary-foreground))' }}} />
+                {localAuthBypass ? (
+                    <span className="px-2 text-sm text-muted-foreground">Local development user</span>
+                ) : <>
+                    <UserButton showName />
+                    <OrganizationSwitcher />
+                </>}
             </SidebarFooter>
         </Sidebar>
     )

@@ -1,37 +1,34 @@
-using Portal.Options;
-using Portal.Repositories;
 using Portal.Services;
-using azure_functions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Configuration;
+using Portal;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using azure_functions;
 
 IHostBuilder builder = new HostBuilder()
-    .ConfigureFunctionsWebApplication()
-    .ConfigureServices(services =>
+    .ConfigureFunctionsWebApplication(worker => 
+        worker
+            .UseWhen<TenantAuthorizationMiddleware>(IsTenanted)
+            .UseWhen<TenantContextMiddleware>(IsTenanted)
+    )
+    .ConfigureServices((context, services) =>
     {
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
-        services.AddHttpClient();
+        services.AddPortal(context.HostingEnvironment, context.Configuration);
+        services.AddSingleton<IClerkTokenValidator>(provider =>
+            provider.GetRequiredService<ClerkTokenValidator>());
         services.Configure<JsonOptions>(options =>
         {
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
         });
-        services.AddOptions<MongoDBOptions>().BindConfiguration("MongoDB");
-        services.AddOptions<AzureBlobStorageOptions>().BindConfiguration("BlobStorage");
-        services.AddSingleton<IPatientRepository, MongoPatientRepository>();
-        services.AddSingleton<IPatientService, PatientService>();
-        services.AddSingleton<IOrderService, OrderService>();
-        services.AddSingleton<IOrderRepository, MongoOrderRepository>();
-        services.AddSingleton<IBlobStorageService, BlobStorageService>();
-        services.AddSingleton<IClerkTokenValidator, ClerkTokenValidator>();
-    });
-    builder.ConfigureAppConfiguration((context, config) =>
+    })
+    .ConfigureAppConfiguration((context, config) =>
     {
         config.AddEnvironmentVariables();
         config.AddJsonFile("local.settings.json", optional: true, reloadOnChange: true);
@@ -39,3 +36,9 @@ IHostBuilder builder = new HostBuilder()
 
 IHost host = builder.Build();
 host.Run();
+
+static bool IsTenanted(FunctionContext context)
+{
+    return context.FunctionDefinition.Name != TestController.FunctionName
+        && context.FunctionDefinition.InputBindings.Values.Any(binding => string.Equals(binding.Type, FunctionBindingTypes.HttpTrigger, StringComparison.OrdinalIgnoreCase));
+}

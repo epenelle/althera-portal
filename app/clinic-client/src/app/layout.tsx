@@ -6,8 +6,9 @@ import {
 } from '@/components/ui/sidebar';
 import React from 'react';
 import { AppSidebar } from '@/components/app-sidebar';
+import { ClinicContent } from '@/components/clinic-content';
 import { LoginPage } from '@/components/login-page';
-import { ClerkProvider, SignedIn, SignedOut } from '@clerk/nextjs'
+import { ClerkProvider, Show } from '@clerk/nextjs';
 
 const geistSans = Geist({
     variable: '--font-geist-sans',
@@ -18,6 +19,9 @@ const geistMono = Geist_Mono({
     variable: '--font-geist-mono',
     subsets: ['latin'],
 });
+
+const localAuthBypass = process.env.NODE_ENV === 'development' &&
+    process.env.NEXT_PUBLIC_LOCAL_AUTH_BYPASS === 'true';
 
 // export const metadata: Metadata = {
 //     title: 'Althera',
@@ -30,15 +34,9 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-    <ClerkProvider>
         <html lang="en">
             <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-                <SignedOut>
-                    <div className="min-h-screen w-full flex items-center justify-center">
-                        <LoginPage />
-                    </div>
-                </SignedOut>
-                <SignedIn>
+                {localAuthBypass ? (
                     <SidebarProvider defaultOpen={true}>
                         <AppSidebar />
                         <main className="flex-1 w-full">
@@ -46,10 +44,26 @@ export default function RootLayout({
                             {children}
                         </main>
                     </SidebarProvider>
-                </SignedIn>
+                ) : (
+                    <ClerkProvider>
+                        <Show when="signed-out">
+                            <div className="min-h-screen w-full flex items-center justify-center">
+                                <LoginPage />
+                            </div>
+                        </Show>
+                        <Show when="signed-in">
+                            <SidebarProvider defaultOpen={true}>
+                                <AppSidebar />
+                                <main className="flex-1 w-full">
+                                    <SidebarTrigger />
+                                    <ClinicContent>{children}</ClinicContent>
+                                </main>
+                            </SidebarProvider>
+                        </Show>
+                    </ClerkProvider>
+                )}
             </body>
         </html>
-    </ClerkProvider>
     );
 }
 

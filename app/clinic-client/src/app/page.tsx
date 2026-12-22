@@ -1,26 +1,33 @@
 'use client';
 
 import CreateOrderForm from '@/components/forms/CreateOrder';
+import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
-import { patientClient } from '@/lib/api/patientClient';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useClinicApi } from '@/hooks/use-clinic-api';
 import { useEffect, useState } from 'react';
-import type { Patient } from '@/lib/api/patientClient';
+import type { Patient } from '@/lib/api/patientActions';
 
 export default function Home() {
+    const api = useClinicApi();
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        patientClient.getPatients()
+        const controller = new AbortController();
+        api.patients.getPatients(controller.signal)
             .then(data => {
+                if (controller.signal.aborted) return;
                 setPatients(data);
                 setIsLoading(false);
             })
             .catch(err => {
+                if (controller.signal.aborted) return;
                 console.error('Failed to load patients:', err);
                 setIsLoading(false);
             });
-    }, []);
+        return () => controller.abort();
+    }, [api]);
 
     return (
         <div>
@@ -33,13 +40,18 @@ export default function Home() {
                 <div className="mx-auto mt-4 grid h-40 w-4/5 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                     {/* TODO : Not sure we should display a loading state here. We should only load patients when needed. */}
                     {isLoading ? (
-                        <div className="text-center">Loading...</div>
+                        <div className="flex items-center justify-center" role="status" aria-label="Chargement des patients">
+                            <Skeleton className="h-10 w-48" />
+                            <span className="sr-only">Chargement des patients...</span>
+                        </div>
                     ) : (
                         <CreateOrderForm
                             patients={patients}
                             sheetTrigger={
-                                <SheetTrigger className="rounded-xl bg-primary font-bold text-primary-foreground hover:bg-primary/90 active:bg-primary/80">
-                                    Créer une commande
+                                <SheetTrigger asChild>
+                                    <Button className="h-full text-base">
+                                        Créer une commande
+                                    </Button>
                                 </SheetTrigger>
                             }
                         />

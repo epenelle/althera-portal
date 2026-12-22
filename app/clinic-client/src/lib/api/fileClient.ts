@@ -1,26 +1,24 @@
-import { API_BASE_URL } from './config';
+import { API_BASE_URL, clinicFetch, type ClinicTokenProvider } from './config';
 
 interface UploadResponse {
-    blobUrl: string;
+    blobName: string;
     fileName: string;
 }
 
 export const fileClient = {
-    async uploadScan(file: File, token: string): Promise<UploadResponse> {
+    async uploadScan(getToken: ClinicTokenProvider, file: File, signal?: AbortSignal): Promise<UploadResponse> {
         const ext = file.name.includes('.') ? '.' + file.name.split('.').pop()!.toLowerCase() : '';
 
-        const sasResponse = await fetch(`${API_BASE_URL}/storage/upload-url?extension=${encodeURIComponent(ext)}`, {
+        const sasResponse = await clinicFetch(getToken, `${API_BASE_URL}/storage/upload-url?extension=${encodeURIComponent(ext)}`, {
             method: 'GET',
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
+            signal,
         });
 
         if (!sasResponse.ok) {
             throw new Error(`Failed to get upload URL: ${sasResponse.status}`);
         }
 
-        const { uploadUrl, blobUrl } = await sasResponse.json() as { uploadUrl: string; blobUrl: string };
+        const { uploadUrl, blobName } = await sasResponse.json() as { uploadUrl: string; blobName: string };
 
         const uploadResponse = await fetch(uploadUrl, {
             method: 'PUT',
@@ -29,12 +27,13 @@ export const fileClient = {
                 'Content-Type': file.type || 'application/octet-stream',
             },
             body: file,
+            signal,
         });
 
         if (!uploadResponse.ok) {
             throw new Error(`Failed to upload file: ${uploadResponse.status}`);
         }
 
-        return { blobUrl, fileName: file.name };
+        return { blobName, fileName: file.name };
     },
 };

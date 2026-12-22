@@ -1,4 +1,5 @@
 import { SignInButton, SignUpButton } from '@clerk/nextjs';
+import { Button } from '@/components/ui/button';
 
 export function LoginPage() {
     return (
@@ -18,14 +19,14 @@ export function LoginPage() {
 
             <div className="mt-8 flex flex-col gap-3">
                 <SignInButton>
-                    <button className="h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80">
+                    <Button variant="secondary">
                         Se connecter
-                    </button>
+                    </Button>
                 </SignInButton>
                 <SignUpButton>
-                    <button className="h-11 rounded-xl border border-border bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/70">
+                    <Button>
                         S'inscrire
-                    </button>
+                    </Button>
                 </SignUpButton>
             </div>
         </div>

@@ -13,12 +13,25 @@ updates:
           - minor
           - patch
 
+  # Tracks image tags in Dockerfiles and Docker Compose files throughout the repository.
+  - package-ecosystem: docker
+    directories:
+      - "**/*"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # Version 3.x is incompatible; keep 2.x updates enabled: https://github.com/Azure/azure-functions-dotnet-worker/issues/3322
+      - dependency-name: Microsoft.ApplicationInsights.WorkerService
+        versions: [">= 3.0.0"]
     groups:
       # Major updates intentionally remain separate PRs for focused review.
       nuget-minor-and-patch:
