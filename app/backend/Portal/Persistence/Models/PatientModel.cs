@@ -2,6 +2,8 @@ using Portal.Models;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
+using Portal.Tenancy;
+
 namespace Portal.Persistence.Models;
 
 public class PatientModel
@@ -9,6 +11,12 @@ public class PatientModel
     [BsonId]
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId Id { get; init; }
+
+    [BsonRequired]
+    public required string OrganizationProvider { get; init; }
+
+    [BsonRequired]
+    public required string OrganizationId { get; init; }
 
     [BsonRequired]
     [BsonGuidRepresentation(GuidRepresentation.Standard)]
@@ -35,11 +43,13 @@ public class PatientModel
 
 public static class PatientModelExtensions
 {
-    public static PatientModel FromDomain(this Patient patient)
+    public static PatientModel FromDomain(this Patient patient, OrganizationKey organizationKey)
     {
         return new PatientModel
         {
             Id = ObjectId.GenerateNewId(),
+            OrganizationProvider = organizationKey.OrganizationProvider,
+            OrganizationId = organizationKey.OrganizationId,
             PatientId = patient.Id,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,

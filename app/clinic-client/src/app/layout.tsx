@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/sidebar';
 import React from 'react';
 import { AppSidebar } from '@/components/app-sidebar';
+import { ClinicContent } from '@/components/clinic-content';
 import { LoginPage } from '@/components/login-page';
 import { ClerkProvider, SignedIn, SignedOut } from '@clerk/nextjs'
 
@@ -55,7 +56,7 @@ export default function RootLayout({
                                 <AppSidebar />
                                 <main className="flex-1 w-full">
                                     <SidebarTrigger />
-                                    {children}
+                                    <ClinicContent>{children}</ClinicContent>
                                 </main>
                             </SidebarProvider>
                         </SignedIn>

@@ -10,7 +10,7 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Patient } from "@/lib/api/patientClient";
+import type { Patient } from "@/lib/api/patientActions";
 
 export const columns: ColumnDef<Patient>[] = [
   {

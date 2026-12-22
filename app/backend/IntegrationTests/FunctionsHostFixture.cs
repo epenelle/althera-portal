@@ -10,6 +10,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using System.Net.Sockets;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using Xunit;
 
@@ -66,6 +67,8 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
                 BaseAddress = new Uri($"http://127.0.0.1:{port}"),
                 Timeout = TimeSpan.FromSeconds(15)
             };
+            _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
+                "Bearer", CreateToken());
             StartFunctions(appDirectory, port, jwksUrl);
             await WaitUntilRunningAsync();
         }
@@ -79,6 +82,12 @@ public sealed class FunctionsHostFixture : IAsyncLifetime
     public string CreateToken(DateTime? expiredAt = null)
     {
         var token = new JwtSecurityToken(
+            claims:
+            [
+                new Claim(JwtRegisteredClaimNames.Sub, "integration-test-user"),
+                new Claim("sid", "integration-test-session"),
+                new Claim("org_id", "integration-test-org"),
+            ],
             expires: expiredAt ?? DateTime.UtcNow.AddMinutes(5),
             signingCredentials: new SigningCredentials(
                 new RsaSecurityKey(_signingKey) { KeyId = "integration-test" }, SecurityAlgorithms.RsaSha256));
