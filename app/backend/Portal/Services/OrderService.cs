@@ -3,6 +3,8 @@ using Portal.Dto;
 using Portal.Models;
 using Portal.Persistence.Models;
 using Portal.Repositories;
+using Portal.Tenancy;
+using System.ComponentModel.DataAnnotations;
 
 namespace Portal.Services;
 
@@ -10,11 +12,13 @@ public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
     private readonly IPatientService _patientService;
+    private readonly OrganizationContext _organizationCtx;
 
-    public OrderService(IOrderRepository orderRepository, IPatientService patientService)
+    public OrderService(IOrderRepository orderRepository, IPatientService patientService, OrganizationContext organizationCtx)
     {
         _orderRepository = orderRepository;
         _patientService = patientService;
+        _organizationCtx = organizationCtx;
     }
 
     public async Task<List<OrderResponse>> GetOrdersAsync(CancellationToken cancellationToken)
@@ -54,23 +58,26 @@ public class OrderService : IOrderService
 
     public async Task<Order> CreateOrderAsync(OrderCreateRequest orderCreateRequest, CancellationToken cancellationToken)
     {
-        if(!Guid.TryParse(orderCreateRequest.PatientId, out var patientId))
+        if (!Guid.TryParse(orderCreateRequest.PatientId, out var patientId))
         {
-            throw new ArgumentException($"Invalid Patient ID: {orderCreateRequest.PatientId}");
+            throw new ValidationException("Invalid patient ID.");
         }
 
-        if(!Enum.TryParse<LimbSide>(orderCreateRequest.Side, ignoreCase: true, out var limbSide))
+        if (!Enum.TryParse<LimbSide>(orderCreateRequest.Side, ignoreCase: true, out var limbSide))
         {
-            throw new ArgumentException($"Invalid Side: {orderCreateRequest.Side}");
+            throw new ValidationException("Invalid side.");
         }
 
         Patient? patient = await _patientService.GetPatientAsync(patientId, cancellationToken);
         if (patient == null)
         {
-            throw new ArgumentException($"Patient with ID {orderCreateRequest.PatientId} not found.");
+            throw new ValidationException("Patient not found.");
         }
 
-        // TODO : If there is a scanId, check if the scan exists
+        if (orderCreateRequest.ScanId is { } scanId && !ScanBlobName.BelongsTo(scanId, _organizationCtx.Key))
+        {
+            throw new ValidationException("Invalid scan ID.");
+        }
 
         var order = new Order
         {

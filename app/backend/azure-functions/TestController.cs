@@ -6,7 +6,9 @@ namespace azure_functions;
 
 public class TestController
 {
-    [Function("hello")]
+    internal const string FunctionName = "hello";
+
+    [Function(FunctionName)]
     public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "hello")] HttpRequest req, CancellationToken ct)
     {
         return new CreatedResult("/hello", new { message = "Hello, World!" });

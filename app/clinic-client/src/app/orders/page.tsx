@@ -1,17 +1,17 @@
 'use client';
 
+import { useClinicApi } from '@/hooks/use-clinic-api';
 import { Order, columns } from './columns';
 import CreateOrderForm from '../../components/forms/CreateOrder';
 import { DataTable } from './data-table';
 import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { orderClient } from '@/lib/api/orderClient';
-import { patientClient } from '@/lib/api/patientClient';
 import { useEffect, useState } from 'react';
-import type { Patient } from '@/lib/api/patientClient';
+import type { Patient } from '@/lib/api/patientActions';
 
 export default function Orders() {
+    const api = useClinicApi();
     const [orders, setOrders] = useState<Order[]>([]);
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -22,25 +22,26 @@ export default function Orders() {
         const loadData = async () => {
             try {
                 const [loadedOrders, loadedPatients] = await Promise.all([
-                    orderClient.getOrders(controller.signal),
-                    patientClient.getPatients(controller.signal),
+                    api.orders.getOrders(controller.signal),
+                    api.patients.getPatients(controller.signal),
                 ]);
 
+                if (controller.signal.aborted) return;
                 setOrders(loadedOrders);
                 setPatients(loadedPatients);
             } catch (error) {
-                if ((error as Error).name !== 'AbortError') {
+                if (!controller.signal.aborted) {
                     console.error('Failed to load orders or patients:', error);
                 }
             } finally {
-                setIsLoading(false);
+                if (!controller.signal.aborted) setIsLoading(false);
             }
         };
 
         loadData();
 
         return () => { controller.abort(); };
-    }, []);
+    }, [api]);
 
     return (
         <div>

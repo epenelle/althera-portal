@@ -1,9 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Portal.Options;
 using Portal.Repositories;
 using Portal.Services;
+using Portal.Tenancy;
+using Portal.Middlewares;
+using MongoDB.Driver;
 
 namespace Portal;
 
@@ -15,12 +19,15 @@ public static class ServiceCollectionExtensions
         IConfiguration? configuration = null)
     {
         services.AddHttpClient();
+        services.AddScoped<OrganizationContext>();
+        services.AddScoped<TenantContextInitializer>();
+        services.AddSingleton<TenantAuthorizer>();
         services.AddOptions<LocalAuthBypassOptions>()
             .BindConfiguration(LocalAuthBypassOptions.SectionName)
             .Validate(options => !options.Enabled || environment?.IsDevelopment() == true,
                 "Local auth bypass is only allowed in Development.")
             .ValidateOnStart();
-        var localAuthBypassEnabled = environment?.IsDevelopment() == true &&
+        bool localAuthBypassEnabled = environment?.IsDevelopment() == true &&
             configuration?.GetValue<bool>($"{LocalAuthBypassOptions.SectionName}:Enabled") == true;
         if (localAuthBypassEnabled)
         {
@@ -29,16 +36,20 @@ public static class ServiceCollectionExtensions
         else
         {
             services.AddClerkOptions();
-            services.AddSingleton<IUploadTokenValidator, ClerkTokenValidator>();
+            services.AddSingleton<ClerkTokenValidator>();
+            services.AddSingleton<IUploadTokenValidator>(provider => provider.GetRequiredService<ClerkTokenValidator>());
+            services.AddSingleton<IClerkTokenValidator>(provider => provider.GetRequiredService<ClerkTokenValidator>());
         }
         services.AddHostedService<UploadTokenValidatorRegistrationGuard>();
         services.AddOptions<MongoDBOptions>().BindConfiguration("MongoDB");
+        services.AddSingleton<IMongoClient>(provider =>
+            new MongoClient(provider.GetRequiredService<IOptions<MongoDBOptions>>().Value.ConnectionString));
         services.AddOptions<AzureBlobStorageOptions>().BindConfiguration("BlobStorage");
-        services.AddSingleton<IPatientRepository, MongoPatientRepository>();
-        services.AddSingleton<IPatientService, PatientService>();
-        services.AddSingleton<IOrderService, OrderService>();
-        services.AddSingleton<IOrderRepository, MongoOrderRepository>();
-        services.AddSingleton<IBlobStorageService, BlobStorageService>();
+        services.AddScoped<IPatientRepository, MongoPatientRepository>();
+        services.AddScoped<IPatientService, PatientService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IOrderRepository, MongoOrderRepository>();
+        services.AddScoped<IBlobStorageService, BlobStorageService>();
         return services;
     }
 }

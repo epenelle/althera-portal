@@ -54,8 +54,8 @@ export function AppSidebar() {
                 {localAuthBypass ? (
                     <span className="px-2 text-sm text-muted-foreground">Local development user</span>
                 ) : <>
-                    <UserButton showName appearance={{variables: {colorText: 'hsl(var(--primary-foreground))' }}} />
-                    <OrganizationSwitcher appearance={{variables: {colorNeutral: 'hsl(var(--primary-foreground))' }}} />
+                    <UserButton showName />
+                    <OrganizationSwitcher />
                 </>}
             </SidebarFooter>
         </Sidebar>

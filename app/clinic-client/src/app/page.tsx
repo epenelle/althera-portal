@@ -4,25 +4,30 @@ import CreateOrderForm from '@/components/forms/CreateOrder';
 import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { patientClient } from '@/lib/api/patientClient';
+import { useClinicApi } from '@/hooks/use-clinic-api';
 import { useEffect, useState } from 'react';
-import type { Patient } from '@/lib/api/patientClient';
+import type { Patient } from '@/lib/api/patientActions';
 
 export default function Home() {
+    const api = useClinicApi();
     const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        patientClient.getPatients()
+        const controller = new AbortController();
+        api.patients.getPatients(controller.signal)
             .then(data => {
+                if (controller.signal.aborted) return;
                 setPatients(data);
                 setIsLoading(false);
             })
             .catch(err => {
+                if (controller.signal.aborted) return;
                 console.error('Failed to load patients:', err);
                 setIsLoading(false);
             });
-    }, []);
+        return () => controller.abort();
+    }, [api]);
 
     return (
         <div>
