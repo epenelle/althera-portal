@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { patientFormSchema, type PatientFormData } from './patient-form-schema';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,25 +19,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useClinicApi } from '@/hooks/use-clinic-api';
 
-const formSchema = z.object({
-    firstName: z.string().min(1, {
-        message: 'Prénom obligatoire.',
-    }),
-    lastName: z.string().min(1, {
-        message: 'Nom obligatoire.',
-    }),
-    email: z.string().email({
-        message: 'Adresse courriel invalide.',
-    }),
-    phone: z.string().optional(),
-});
-
 export function CreatePatientForm({ onCreated }: { onCreated: () => void }) {
     const api = useClinicApi();
     const [open, setOpen] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
-    const form = useForm<z.infer<typeof formSchema>>({
-        resolver: zodResolver(formSchema),
+    const form = useForm<PatientFormData>({
+        resolver: zodResolver(patientFormSchema),
         defaultValues: {
             firstName: '',
             lastName: '',
@@ -46,7 +33,7 @@ export function CreatePatientForm({ onCreated }: { onCreated: () => void }) {
         },
     });
 
-    async function onSubmit(values: z.infer<typeof formSchema>) {
+    async function onSubmit(values: PatientFormData) {
         setSubmitError(null);
 
         try {

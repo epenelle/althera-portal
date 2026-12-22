@@ -11,4 +11,5 @@ cd app/clinic-client
 npm ci
 npm run typecheck
 npm run lint
+npm test
 npm run build
