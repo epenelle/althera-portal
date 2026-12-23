@@ -3,7 +3,7 @@
 import { useClinicApi } from '@/hooks/use-clinic-api';
 import { Order, columns } from './columns';
 import CreateOrderForm from '../../components/forms/CreateOrder';
-import { DataTable } from './data-table';
+import { DataTable } from '@/components/data-table';
 import { Button } from '@/components/ui/button';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';

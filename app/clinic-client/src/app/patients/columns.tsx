@@ -1,7 +1,7 @@
 "use client"
 import { FaSort } from "react-icons/fa";
 
-import { ColumnDef } from "@tanstack/react-table"
+import type { DataTableColumn } from "@/components/data-table"
 import { MdOutlineMoreHoriz } from "react-icons/md";
 import {
     DropdownMenu,
@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import type { Patient } from "@/lib/api/patientActions";
 
-export const columns: ColumnDef<Patient>[] = [
+export const columns: DataTableColumn<Patient>[] = [
   {
     accessorKey: "firstName",
     header: ({ column }) => {
