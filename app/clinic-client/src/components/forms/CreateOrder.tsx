@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { orderFormSchema, type OrderFormData } from './order-form-schema';
 
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetHeader } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -19,35 +19,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { ReactElement, useEffect, useState } from 'react';
 import { useClinicApi } from '@/hooks/use-clinic-api';
 import { Patient } from '@/lib/api/patientActions';
-
-const FormSchema = z
-    .object({
-        patient: z.string().nonempty({
-            message: 'Le patient doit être sélectionné.',
-        }),
-        membre: z.string({
-            required_error: 'Un membre doit être sélectionné.',
-        }),
-        side: z.string().optional(),
-        orthosisModel: z.string().nonempty(),
-        scanFile: z.object({
-            blobName: z.string().optional(),
-            fileName: z.string().optional()
-        }).optional(),
-        measurements: z.array(z.object({ key: z.string().nonempty(), value: z.string().nonempty() })),
-    })
-    .refine(
-        (data) => {
-            if (data.membre && !data.side) {
-                return false;
-            }
-            return true;
-        },
-        {
-            message: 'Sélectionner un côté.',
-            path: ['side'],
-        },
-    );
 
 type Membre = {
     id: string;
@@ -116,8 +87,6 @@ const orthosisModels: OrthosisDefinition[] = [
     },
 ];
 
-type FormData = z.infer<typeof FormSchema>;
-
 interface CreateOrderFormProps {
     patients: Patient[];
     sheetTrigger: ReactElement<typeof SheetTrigger>;
@@ -128,11 +97,11 @@ export default function CreateOrderForm({ patients, sheetTrigger }: CreateOrderF
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const api = useClinicApi();
-    const form = useForm<FormData>({
-        resolver: zodResolver(FormSchema),
+    const form = useForm<OrderFormData>({
+        resolver: zodResolver(orderFormSchema),
     });
 
-    async function onSubmit(data: FormData) {
+    async function onSubmit(data: OrderFormData) {
         try {
             await api.orders.createOrder({
                 patientId: data.patient,
