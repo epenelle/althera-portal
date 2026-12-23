@@ -1,45 +1,13 @@
 'use client';
 
-import {
-    FlexRender,
-    columnFilteringFeature,
-    createFilteredRowModel,
-    createPaginatedRowModel,
-    createSortedRowModel,
-    filterFn_includesString,
-    globalFilteringFeature,
-    rowPaginationFeature,
-    rowSortingFeature,
-    sortFn_alphanumeric,
-    sortFn_datetime,
-    sortFn_text,
-    tableFeatures,
-    useTable,
-    type ColumnDef,
-    type RowData,
-} from '@tanstack/react-table';
+import { FlexRender, useTable, type ColumnDef, type RowData } from '@tanstack/react-table';
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dataTableOptions } from './data-table-options';
 
-const features = tableFeatures({
-    columnFilteringFeature,
-    globalFilteringFeature,
-    rowPaginationFeature,
-    rowSortingFeature,
-    filteredRowModel: createFilteredRowModel(),
-    paginatedRowModel: createPaginatedRowModel(),
-    sortedRowModel: createSortedRowModel(),
-    filterFns: { includesString: filterFn_includesString },
-    sortFns: {
-        alphanumeric: sortFn_alphanumeric,
-        datetime: sortFn_datetime,
-        text: sortFn_text,
-    },
-});
-
-export type DataTableColumn<TData extends RowData> = ColumnDef<typeof features, TData>;
+export type DataTableColumn<TData extends RowData> = ColumnDef<typeof dataTableOptions.features, TData>;
 
 interface DataTableProps<TData extends RowData> {
     columns: DataTableColumn<TData>[];
@@ -47,7 +15,7 @@ interface DataTableProps<TData extends RowData> {
 }
 
 export function DataTable<TData extends RowData>({ columns, data }: DataTableProps<TData>) {
-    const table = useTable({ features, data, columns, globalFilterFn: 'includesString' });
+    const table = useTable({ ...dataTableOptions, data, columns });
     const { rows } = table.getRowModel();
 
     return (
